@@ -60,18 +60,6 @@ class Donation extends Model
             $lines[] = '*Reference No:* '.$this->reference_number;
         }
 
-        if (filled($this->donation_amount_with)) {
-            $lines[] = '*Donation With:* '.$this->donation_amount_with;
-        }
-
-        if (filled($this->amount_given_to_treasurer)) {
-            $lines[] = '*Given to Treasurer:* '.$this->amount_given_to_treasurer;
-        }
-
-        if (filled($this->collection_by)) {
-            $lines[] = '*Collection By:* '.$this->collection_by;
-        }
-
         if (filled($this->remarks)) {
             $lines[] = '*Remarks:* '.$this->remarks;
         }
@@ -90,12 +78,20 @@ class Donation extends Model
 
         $digits = preg_replace('/\D/', '', $this->phone);
 
+        if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
+            $digits = substr($digits, 1);
+        }
+
         if (strlen($digits) === 10) {
             return '91'.$digits;
         }
 
         if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
             return $digits;
+        }
+
+        if (strlen($digits) === 13 && str_starts_with($digits, '091')) {
+            return substr($digits, 1);
         }
 
         return strlen($digits) >= 10 ? $digits : null;

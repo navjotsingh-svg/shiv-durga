@@ -1,10 +1,32 @@
+function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+}
+
+function openWhatsApp(url) {
+    if (isMobileDevice()) {
+        window.location.href = url;
+
+        return;
+    }
+
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
 async function shareDonationReceipt(button) {
     const receiptUrl = button.dataset.receiptUrl;
     const whatsappUrl = button.dataset.whatsappUrl;
+    const donorPhone = button.dataset.whatsappPhone;
     const filename = button.dataset.filename;
     const message = button.dataset.message ?? '';
     const label = button.querySelector('[data-share-label]');
     const defaultLabel = label?.textContent ?? 'WhatsApp';
+
+    if (!donorPhone) {
+        showShareToast('Donor phone number is missing. Please add phone number first.');
+        openWhatsApp(whatsappUrl);
+
+        return;
+    }
 
     button.disabled = true;
     button.classList.add('opacity-70', 'cursor-wait');
@@ -26,28 +48,16 @@ async function shareDonationReceipt(button) {
         }
 
         const blob = await response.blob();
-        const file = new File([blob], filename, { type: 'application/pdf' });
-
-        if (navigator.canShare?.({ files: [file], text: message })) {
-            await navigator.share({
-                title: 'Donation Receipt',
-                text: message,
-                files: [file],
-            });
-
-            return;
-        }
-
         downloadBlob(blob, filename);
-        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-        showShareToast('Receipt downloaded. Attach the PDF in WhatsApp chat.');
+        openWhatsApp(whatsappUrl);
+        showShareToast('Opening WhatsApp to donor. Attach the downloaded PDF receipt.');
     } catch (error) {
         if (error?.name === 'AbortError') {
             return;
         }
 
-        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
-        showShareToast('Opening WhatsApp. Use the Receipt button to download the PDF.');
+        openWhatsApp(whatsappUrl);
+        showShareToast('Opening WhatsApp to donor. Use the Receipt button to download the PDF.');
     } finally {
         button.disabled = false;
         button.classList.remove('opacity-70', 'cursor-wait');

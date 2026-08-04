@@ -123,6 +123,14 @@
             font-size: 10px;
             color: #a8a29e;
         }
+        .barcode-wrap {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .barcode-image {
+            max-width: 220px;
+            height: auto;
+        }
     </style>
 </head>
 <body>
@@ -172,28 +180,6 @@
                     <td class="value">{{ $donation->reference_number }}</td>
                 </tr>
             @endif
-            @if ($donation->donation_amount_with)
-                <tr>
-                    <td class="label">Donation Amount With</td>
-                    <td class="value">{{ $donation->donation_amount_with }}</td>
-                </tr>
-            @endif
-            @if ($donation->amount_given_to_treasurer)
-                <tr>
-                    <td class="label">Given to Treasurer</td>
-                    <td class="value">{{ $donation->amount_given_to_treasurer }}</td>
-                </tr>
-            @endif
-            @if ($donation->collection_by)
-                <tr>
-                    <td class="label">Collection By</td>
-                    <td class="value">{{ $donation->collection_by }}</td>
-                </tr>
-            @endif
-            <tr>
-                <td class="label">Recorded By</td>
-                <td class="value">{{ $donation->user->name }}</td>
-            </tr>
         </table>
 
         @if ($donation->remarks)
@@ -209,6 +195,12 @@
             This is a computer-generated receipt from {{ config('app.name') }}.
             <div class="meta">Generated on {{ now()->format('d M Y, h:i A') }}</div>
         </div>
+
+        @if (file_exists(public_path('barcode.png')))
+            <div class="barcode-wrap">
+                <img src="{{ public_path('barcode.png') }}" alt="Barcode" class="barcode-image">
+            </div>
+        @endif
     </div>
 </body>
 </html>
