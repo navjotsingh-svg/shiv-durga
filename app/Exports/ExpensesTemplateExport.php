@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Exports;
+
+use Illuminate\Support\Collection;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+
+class ExpensesTemplateExport implements FromCollection, WithHeadings
+{
+    public function collection(): Collection
+    {
+        return collect([
+            [
+                'VCH-0101',
+                '03-08-2026',
+                'Flower & Pooja Supplies',
+                'Pooja Supplies',
+                '02-08-2026',
+                2500,
+            ],
+            [
+                'VCH-0102',
+                '03-08-2026',
+                'Electricity Bill - July',
+                'Utilities (Electricity, Water)',
+                '',
+                3200,
+            ],
+        ]);
+    }
+
+    public function headings(): array
+    {
+        return [
+            'Voucher Number',
+            'Date',
+            'Particular',
+            'Category',
+            'Bill Date',
+            'Amount',
+        ];
+    }
+}

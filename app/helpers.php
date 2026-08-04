@@ -1,0 +1,26 @@
+<?php
+
+if (! function_exists('format_inr')) {
+    function format_inr(float|string|null $amount): string
+    {
+        if ($amount === null || $amount === '') {
+            return '₹0.00';
+        }
+
+        $amount = round((float) $amount, 2);
+        $formatted = number_format($amount, 2, '.', '');
+        [$integer, $decimal] = array_pad(explode('.', $formatted), 2, '00');
+
+        $lastThree = substr($integer, -3);
+        $rest = substr($integer, 0, -3);
+
+        if ($rest !== '') {
+            $rest = preg_replace('/\B(?=(\d{2})+(?!\d))/', ',', $rest);
+            $integer = $rest.','.$lastThree;
+        } else {
+            $integer = $lastThree;
+        }
+
+        return '₹'.$integer.'.'.$decimal;
+    }
+}

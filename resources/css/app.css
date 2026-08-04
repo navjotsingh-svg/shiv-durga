@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body {
+        @apply text-stone-800;
+    }
+}
+
+@layer components {
+    .temple-shell {
+        @apply min-h-screen bg-gradient-to-br from-temple-cream via-orange-50/40 to-amber-50;
+    }
+
+    .temple-header {
+        @apply bg-white/80 backdrop-blur-md border-b border-orange-100 shadow-temple-sm;
+    }
+
+    .temple-nav {
+        @apply bg-gradient-to-r from-temple-maroon via-red-900 to-temple-800 shadow-lg;
+    }
+
+    .temple-card {
+        @apply bg-white/95 backdrop-blur rounded-2xl shadow-temple border border-orange-100/80 overflow-hidden;
+    }
+
+    .temple-card-body {
+        @apply p-5 sm:p-6;
+    }
+
+    .temple-stat-card {
+        @apply temple-card p-5 sm:p-6 flex flex-col justify-between min-h-[9.5rem];
+    }
+
+    .temple-amount {
+        @apply font-semibold tabular-nums whitespace-nowrap tracking-tight;
+    }
+
+    .temple-amount-lg {
+        @apply temple-amount text-2xl sm:text-3xl font-bold leading-none;
+    }
+
+    .temple-breakdown-row {
+        @apply flex items-center justify-between gap-4 py-2.5 border-b border-orange-50 last:border-0;
+    }
+
+    .temple-breakdown-label {
+        @apply text-sm text-stone-600 truncate min-w-0;
+    }
+
+    .temple-breakdown-value {
+        @apply temple-amount text-sm shrink-0 text-right;
+    }
+
+    .temple-filter-panel {
+        @apply rounded-xl border border-orange-100 bg-gradient-to-r from-orange-50/80 via-white to-amber-50/50 p-5 shadow-sm;
+    }
+
+    .temple-input {
+        @apply mt-1 block w-full rounded-lg border-orange-200/80 shadow-sm focus:border-temple-500 focus:ring-temple-500 text-sm;
+    }
+
+    .temple-label {
+        @apply block text-xs font-semibold uppercase tracking-wide text-stone-500;
+    }
+
+    .temple-btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 h-10 text-sm font-semibold transition-all duration-200 shadow-sm;
+    }
+
+    .temple-btn-primary {
+        @apply temple-btn bg-gradient-to-r from-temple-600 to-temple-700 text-white hover:from-temple-700 hover:to-temple-800 hover:shadow-md;
+    }
+
+    .temple-btn-secondary {
+        @apply temple-btn bg-white text-stone-700 border border-stone-200 hover:bg-stone-50 hover:border-stone-300;
+    }
+
+    .temple-btn-success {
+        @apply temple-btn bg-gradient-to-r from-emerald-600 to-green-600 text-white hover:from-emerald-700 hover:to-green-700;
+    }
+
+    .temple-btn-info {
+        @apply temple-btn bg-gradient-to-r from-sky-600 to-blue-600 text-white hover:from-sky-700 hover:to-blue-700;
+    }
+
+    .temple-btn-muted {
+        @apply temple-btn bg-stone-800 text-white hover:bg-stone-900;
+    }
+
+    .temple-stat-pill {
+        @apply inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm font-semibold text-emerald-800;
+    }
+
+    .temple-table-wrap {
+        @apply overflow-x-auto rounded-xl border border-orange-100/80;
+    }
+
+    .temple-table {
+        @apply min-w-full text-sm;
+    }
+
+    .temple-table thead {
+        @apply bg-gradient-to-r from-temple-maroon to-red-900 text-white;
+    }
+
+    .temple-table thead th {
+        @apply px-4 py-3.5 text-left text-xs font-semibold uppercase tracking-wider whitespace-nowrap;
+    }
+
+    .temple-table thead th.is-right {
+        @apply text-right;
+    }
+
+    .temple-table tbody tr {
+        @apply border-b border-orange-50 transition-colors hover:bg-orange-50/60;
+    }
+
+    .temple-table tbody tr:nth-child(even) {
+        @apply bg-stone-50/50;
+    }
+
+    .temple-table tbody td {
+        @apply px-4 py-3.5 text-stone-700;
+    }
+
+    .temple-badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+
+    .temple-badge-green {
+        @apply temple-badge bg-emerald-100 text-emerald-800;
+    }
+
+    .temple-badge-amber {
+        @apply temple-badge bg-amber-100 text-amber-900;
+    }
+
+    .temple-badge-slate {
+        @apply temple-badge bg-stone-100 text-stone-700;
+    }
+
+    .temple-action-link {
+        @apply inline-flex items-center rounded-md px-2 py-1 text-xs font-semibold transition-colors;
+    }
+
+    .temple-form-section {
+        @apply rounded-xl border border-orange-100 bg-gradient-to-br from-white to-orange-50/30 p-5 sm:p-6;
+    }
+
+    .temple-form-section-title {
+        @apply flex items-center gap-2 text-sm font-bold text-temple-800 uppercase tracking-wide mb-5 pb-3 border-b border-orange-100;
+    }
+
+    .temple-form-section-icon {
+        @apply flex h-8 w-8 items-center justify-center rounded-lg bg-temple-100 text-temple-700;
+    }
+
+    .temple-file-upload {
+        @apply relative mt-2 flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-orange-200 bg-white px-6 py-8 text-center transition hover:border-temple-400 hover:bg-orange-50/50 cursor-pointer;
+    }
+
+    .temple-file-upload input[type="file"] {
+        @apply absolute inset-0 w-full h-full opacity-0 cursor-pointer;
+    }
+}
