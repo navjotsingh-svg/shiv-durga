@@ -1,27 +1,42 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-temple-600 mb-1">Temple Overview</p>
-                <h2 class="text-2xl font-bold text-stone-800 leading-tight">{{ __('Dashboard') }}</h2>
-            </div>
-            <form method="GET" action="{{ route('dashboard') }}" class="flex flex-wrap items-end gap-2">
-                <div>
-                    <label for="month" class="temple-label mb-0">Filter by month</label>
-                    <input id="month" type="month" name="month" value="{{ $month }}"
-                        class="temple-input !mt-0 w-auto"
-                        onchange="this.form.submit()">
-                </div>
-                @if ($month)
-                    <a href="{{ route('dashboard') }}" class="temple-btn-secondary">All Time</a>
-                @endif
-            </form>
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-temple-600 mb-1">Temple Overview</p>
+            <h2 class="text-2xl font-bold text-stone-800 leading-tight">{{ __('Dashboard') }}</h2>
         </div>
     </x-slot>
 
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <x-flash-messages />
+
+            <div class="temple-card">
+                <div class="temple-card-body">
+                    <form method="GET" action="{{ route('dashboard') }}">
+                        <div class="temple-filter-panel !p-4 sm:!p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+                                <div class="flex-1 min-w-0">
+                                    <label for="month" class="temple-label">Filter by month</label>
+                                    <input id="month" type="month" name="month" value="{{ $month }}"
+                                        class="temple-input w-full"
+                                        onchange="this.form.submit()">
+                                </div>
+                                <div class="flex gap-2 w-full sm:w-auto">
+                                    @if ($month)
+                                        <a href="{{ route('dashboard') }}" class="temple-btn-secondary flex-1 sm:flex-none justify-center">
+                                            All Time
+                                        </a>
+                                    @else
+                                        <span class="inline-flex items-center justify-center flex-1 sm:flex-none rounded-lg border border-emerald-200 bg-emerald-50 px-4 h-10 text-sm font-semibold text-emerald-800">
+                                            Showing all time
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
                 <div class="temple-stat-card border-l-4 border-emerald-500">
