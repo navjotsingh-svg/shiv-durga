@@ -122,11 +122,6 @@
                                                 <x-whatsapp-share :donation="$donation" label="Share" />
                                                 <a href="{{ route('donations.show', $donation) }}" class="temple-action-link text-temple-700 hover:bg-orange-100">View</a>
                                                 <a href="{{ route('donations.edit', $donation) }}" class="temple-action-link text-sky-700 hover:bg-sky-50">Edit</a>
-                                                <form action="{{ route('donations.destroy', $donation) }}" method="POST" class="inline"
-                                                    onsubmit="return confirm('Delete this donation?')">
-                                                    @csrf @method('DELETE')
-                                                    <button type="submit" class="temple-action-link text-red-600 hover:bg-red-50">Delete</button>
-                                                </form>
                                             </div>
                                         </td>
                                     </tr>

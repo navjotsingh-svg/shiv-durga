@@ -36,40 +36,6 @@ class Donation extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function whatsappShareMessage(): string
-    {
-        $lines = [
-            '🙏 *'.config('app.name').' - Donation Receipt*',
-            '',
-            '*Book/Receipt No:* '.$this->book_receipt_number,
-            '*Date:* '.$this->donation_date->format('d-m-Y'),
-            '*Donor Name:* '.$this->donor_name,
-            '*Amount:* '.format_inr($this->amount),
-            '*Mode:* '.$this->payment_method,
-        ];
-
-        if (filled($this->phone)) {
-            $lines[] = '*Phone:* '.$this->phone;
-        }
-
-        if (filled($this->flat_no)) {
-            $lines[] = '*Flat No:* '.$this->flat_no;
-        }
-
-        if (filled($this->reference_number)) {
-            $lines[] = '*Reference No:* '.$this->reference_number;
-        }
-
-        if (filled($this->remarks)) {
-            $lines[] = '*Remarks:* '.$this->remarks;
-        }
-
-        $lines[] = '';
-        $lines[] = 'Thank you for your generous donation! 🙏';
-
-        return implode("\n", $lines);
-    }
-
     public function whatsappPhone(): ?string
     {
         if (blank($this->phone)) {
@@ -99,13 +65,11 @@ class Donation extends Model
 
     public function getWhatsappShareUrlAttribute(): string
     {
-        $text = urlencode($this->whatsappShareMessage());
-
         if ($phone = $this->whatsappPhone()) {
-            return "https://wa.me/{$phone}?text={$text}";
+            return "https://wa.me/{$phone}";
         }
 
-        return "https://wa.me/?text={$text}";
+        return 'https://wa.me/';
     }
 
     public function receiptFilename(): string

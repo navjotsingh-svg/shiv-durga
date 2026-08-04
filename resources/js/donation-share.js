@@ -17,7 +17,6 @@ async function shareDonationReceipt(button) {
     const whatsappUrl = button.dataset.whatsappUrl;
     const donorPhone = button.dataset.whatsappPhone;
     const filename = button.dataset.filename;
-    const message = button.dataset.message ?? '';
     const label = button.querySelector('[data-share-label]');
     const defaultLabel = label?.textContent ?? 'WhatsApp';
 
@@ -50,14 +49,14 @@ async function shareDonationReceipt(button) {
         const blob = await response.blob();
         downloadBlob(blob, filename);
         openWhatsApp(whatsappUrl);
-        showShareToast('Opening WhatsApp to donor. Attach the downloaded PDF receipt.');
+        showShareToast('Receipt downloaded. Attach the PDF in WhatsApp and send to donor.');
     } catch (error) {
         if (error?.name === 'AbortError') {
             return;
         }
 
         openWhatsApp(whatsappUrl);
-        showShareToast('Opening WhatsApp to donor. Use the Receipt button to download the PDF.');
+        showShareToast('Opening WhatsApp to donor. Attach the downloaded PDF receipt.');
     } finally {
         button.disabled = false;
         button.classList.remove('opacity-70', 'cursor-wait');
