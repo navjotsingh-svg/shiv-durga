@@ -97,7 +97,12 @@ class StoreExpenseRequest extends FormRequest
             'expense_items' => [Rule::requiredIf(fn () => $this->input('entry_mode') === 'items'), 'nullable', 'array', 'min:1'],
             'expense_items.*.particular' => ['required_with:expense_items', 'string', 'max:255'],
             'expense_items.*.amount' => ['required_with:expense_items', 'numeric', 'min:0.01'],
-            'payment_method' => ['nullable', 'string', 'max:100'],
+            'payment_method' => [
+                Rule::requiredIf(fn () => $this->boolean('is_paid')),
+                'nullable',
+                'string',
+                'max:100',
+            ],
             'remarks' => ['nullable', 'string', 'max:1000'],
             'is_paid' => ['nullable', 'boolean'],
             'bill_photos' => ['nullable', 'array', 'max:10'],

@@ -9,6 +9,7 @@
     x-data="expenseForm({
         mode: @js($initialMode),
         items: @js($initialItems),
+        isPaid: @js((bool) old('is_paid', $expense?->is_paid ?? false)),
     })"
 >
     <div class="temple-form-section">
@@ -178,11 +179,26 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-end">
+                <div class="flex items-center gap-3 p-4 rounded-lg border border-orange-100 bg-white">
+                    <input type="hidden" name="is_paid" value="0">
+                    <input id="is_paid" name="is_paid" type="checkbox" value="1"
+                        class="h-5 w-5 rounded border-orange-300 text-temple-600 focus:ring-temple-500"
+                        x-model="isPaid" />
+                    <label for="is_paid" class="text-sm font-semibold text-stone-800 cursor-pointer">
+                        Mark as Paid
+                    </label>
+                </div>
+
                 <div>
-                    <label for="payment_method" class="temple-label">Payment Mode <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                    <label for="payment_method" class="temple-label">
+                        Payment Mode
+                        <span x-show="isPaid" class="text-red-600">*</span>
+                        <span x-show="!isPaid" class="normal-case font-normal text-stone-400">(optional)</span>
+                    </label>
                     <input id="payment_method" name="payment_method" type="text" list="expense-payment-modes" class="temple-input"
                         placeholder="Cash, UPI, Cheque..."
+                        :required="isPaid"
                         value="{{ old('payment_method', $expense?->payment_method) }}" />
                     <datalist id="expense-payment-modes">
                         @foreach (config('temple.payment_methods') as $label)
@@ -191,16 +207,6 @@
                     </datalist>
                     <x-input-error :messages="$errors->get('payment_method')" class="mt-2" />
                 </div>
-            </div>
-
-            <div class="flex items-center gap-3 p-4 rounded-lg border border-orange-100 bg-white">
-                <input type="hidden" name="is_paid" value="0">
-                <input id="is_paid" name="is_paid" type="checkbox" value="1"
-                    class="h-5 w-5 rounded border-orange-300 text-temple-600 focus:ring-temple-500"
-                    @checked(old('is_paid', $expense?->is_paid ?? false)) />
-                <label for="is_paid" class="text-sm font-semibold text-stone-800 cursor-pointer">
-                    Mark as Paid
-                </label>
             </div>
             <x-input-error :messages="$errors->get('is_paid')" class="mt-2" />
 

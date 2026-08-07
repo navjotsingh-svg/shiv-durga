@@ -2,6 +2,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('expenseForm', (config = {}) => ({
         mode: config.mode ?? 'simple',
         items: config.items ?? [{ particular: '', amount: '' }],
+        isPaid: config.isPaid ?? false,
 
         addItem() {
             this.items.push({ particular: '', amount: '' });
