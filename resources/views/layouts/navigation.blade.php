@@ -25,6 +25,9 @@
                     <x-nav-link :href="route('festivals.index')" :active="request()->routeIs('festivals.*')">
                         {{ __('Events') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('expense-categories.index')" :active="request()->routeIs('expense-categories.*')">
+                        {{ __('Categories') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -82,6 +85,9 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('festivals.index')" :active="request()->routeIs('festivals.*')">
                 {{ __('Events') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('expense-categories.index')" :active="request()->routeIs('expense-categories.*')">
+                {{ __('Categories') }}
             </x-responsive-nav-link>
         </div>
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonationController;
+use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\FestivalController;
 use App\Http\Controllers\ProfileController;
@@ -33,6 +34,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('expenses', ExpenseController::class);
 
     Route::resource('festivals', FestivalController::class)->except(['show']);
+
+    Route::resource('expense-categories', ExpenseCategoryController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

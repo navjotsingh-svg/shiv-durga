@@ -75,7 +75,22 @@ class ExpenseCategory extends Model
         ];
     }
 
-    private static function generateUniqueKey(string $label): string
+    public function expensesCount(): int
+    {
+        return Expense::query()->where('category', $this->key)->count();
+    }
+
+    public function expensesTotal(): float
+    {
+        return (float) Expense::query()->where('category', $this->key)->sum('amount');
+    }
+
+    public function isInUse(): bool
+    {
+        return $this->expensesCount() > 0;
+    }
+
+    public static function generateUniqueKey(string $label): string
     {
         $base = Str::slug($label, '_') ?: 'category';
         $key = $base;
