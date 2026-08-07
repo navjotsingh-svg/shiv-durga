@@ -85,6 +85,16 @@ class Festival extends Model
         return Expense::query()->where('festival', $this->key)->count();
     }
 
+    public function donationsTotal(): float
+    {
+        return (float) Donation::query()->where('festival', $this->key)->sum('amount');
+    }
+
+    public function expensesTotal(): float
+    {
+        return (float) Expense::query()->where('festival', $this->key)->sum('amount');
+    }
+
     public function isInUse(): bool
     {
         return $this->donationsCount() > 0 || $this->expensesCount() > 0;

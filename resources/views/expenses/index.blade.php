@@ -108,16 +108,16 @@
                         <table class="temple-table">
                             <thead>
                                 <tr>
-                                    <th>Voucher Number</th>
+                                    <th>V No.</th>
                                     <th>Date</th>
                                     <th>Particular</th>
                                     <th>Category</th>
                                     <th>Event</th>
                                     <th>Bill Date</th>
-                                    <th>Payment</th>
+                                    <th>Mode</th>
                                     <th>Status</th>
                                     <th class="is-right">Amount</th>
-                                    <th>Bill Photos</th>
+                                    <th>Photos</th>
                                     <th class="is-right">Actions</th>
                                 </tr>
                             </thead>

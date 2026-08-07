@@ -14,7 +14,7 @@
     </x-slot>
 
     <div class="py-8">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             <x-flash-messages />
 
             <div class="temple-card">
@@ -35,19 +35,37 @@
                         </form>
                     </div>
 
+                    <div class="flex flex-wrap gap-3">
+                        <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm font-semibold text-emerald-800">
+                            Donations Total: {{ format_inr($grandDonationsTotal) }}
+                        </div>
+                        <div class="inline-flex items-center gap-2 rounded-full bg-red-50 border border-red-200 px-4 py-2 text-sm font-semibold text-red-800">
+                            Expenses Total: {{ format_inr($grandExpensesTotal) }}
+                        </div>
+                        <div class="inline-flex items-center gap-2 rounded-full bg-stone-100 border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-800">
+                            Net: {{ format_inr($grandDonationsTotal - $grandExpensesTotal) }}
+                        </div>
+                    </div>
+
                     <div class="temple-table-wrap">
                         <table class="temple-table">
                             <thead>
                                 <tr>
                                     <th>Event Name</th>
                                     <th class="is-right">Donations</th>
+                                    <th class="is-right">Donation Amount</th>
                                     <th class="is-right">Expenses</th>
+                                    <th class="is-right">Expense Amount</th>
+                                    <th class="is-right">Net</th>
                                     <th class="is-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 @forelse ($festivals as $row)
-                                    @php $festival = $row['festival']; @endphp
+                                    @php
+                                        $festival = $row['festival'];
+                                        $net = $row['donations_total'] - $row['expenses_total'];
+                                    @endphp
                                     <tr>
                                         <td class="font-semibold text-temple-800">{{ $festival->label }}</td>
                                         <td class="text-right">
@@ -59,6 +77,9 @@
                                                 <span class="text-stone-400">0</span>
                                             @endif
                                         </td>
+                                        <td class="text-right font-semibold text-emerald-700 whitespace-nowrap">
+                                            {{ format_inr($row['donations_total']) }}
+                                        </td>
                                         <td class="text-right">
                                             @if ($row['expenses_count'] > 0)
                                                 <a href="{{ route('expenses.index', ['festival' => $festival->key]) }}" class="text-temple-700 font-semibold hover:underline">
@@ -67,6 +88,12 @@
                                             @else
                                                 <span class="text-stone-400">0</span>
                                             @endif
+                                        </td>
+                                        <td class="text-right font-semibold text-red-700 whitespace-nowrap">
+                                            {{ format_inr($row['expenses_total']) }}
+                                        </td>
+                                        <td class="text-right font-bold whitespace-nowrap {{ $net >= 0 ? 'text-emerald-700' : 'text-red-700' }}">
+                                            {{ format_inr($net) }}
                                         </td>
                                         <td class="text-right whitespace-nowrap">
                                             <div class="inline-flex gap-1">
@@ -83,7 +110,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="py-16 text-center text-stone-500">No events found. Add Diwali, Holi, etc.</td>
+                                        <td colspan="7" class="py-16 text-center text-stone-500">No events found. Add Diwali, Holi, etc.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

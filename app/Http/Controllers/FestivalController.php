@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreFestivalRequest;
 use App\Http\Requests\UpdateFestivalRequest;
+use App\Models\Donation;
+use App\Models\Expense;
 use App\Models\Festival;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,15 +24,39 @@ class FestivalController extends Controller
             });
         }
 
-        $festivals = $query->get()->map(function (Festival $festival) {
+        $festivals = $query->get();
+
+        $donationStats = Donation::query()
+            ->selectRaw('festival, COUNT(*) as count, COALESCE(SUM(amount), 0) as total')
+            ->whereNotNull('festival')
+            ->groupBy('festival')
+            ->get()
+            ->keyBy('festival');
+
+        $expenseStats = Expense::query()
+            ->selectRaw('festival, COUNT(*) as count, COALESCE(SUM(amount), 0) as total')
+            ->whereNotNull('festival')
+            ->groupBy('festival')
+            ->get()
+            ->keyBy('festival');
+
+        $festivals = $festivals->map(function (Festival $festival) use ($donationStats, $expenseStats) {
+            $donations = $donationStats->get($festival->key);
+            $expenses = $expenseStats->get($festival->key);
+
             return [
                 'festival' => $festival,
-                'donations_count' => $festival->donationsCount(),
-                'expenses_count' => $festival->expensesCount(),
+                'donations_count' => (int) ($donations->count ?? 0),
+                'donations_total' => (float) ($donations->total ?? 0),
+                'expenses_count' => (int) ($expenses->count ?? 0),
+                'expenses_total' => (float) ($expenses->total ?? 0),
             ];
         });
 
-        return view('festivals.index', compact('festivals'));
+        $grandDonationsTotal = $donationStats->sum('total');
+        $grandExpensesTotal = $expenseStats->sum('total');
+
+        return view('festivals.index', compact('festivals', 'grandDonationsTotal', 'grandExpensesTotal'));
     }
 
     public function create(): View
