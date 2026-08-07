@@ -26,6 +26,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('expenses/import', [ExpenseController::class, 'import'])->name('expenses.import.store');
     Route::get('expenses/template', [ExpenseController::class, 'downloadTemplate'])->name('expenses.template');
     Route::get('expenses/export', [ExpenseController::class, 'export'])->name('expenses.export');
+    Route::get('expenses/{expense}/bill-photo', [ExpenseController::class, 'billPhoto'])->name('expenses.bill-photo');
 
     Route::resource('expenses', ExpenseController::class);
 });

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class ExpenseController extends Controller
 {
@@ -149,6 +150,15 @@ class ExpenseController extends Controller
         }
 
         return Excel::download(new ExpensesExport($query->get()), 'expenses_export.xlsx');
+    }
+
+    public function billPhoto(Expense $expense): Response
+    {
+        if (! $expense->bill_photo || ! Storage::disk('public')->exists($expense->bill_photo)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($expense->bill_photo);
     }
 
     private function storeBillPhoto(?UploadedFile $file): ?string

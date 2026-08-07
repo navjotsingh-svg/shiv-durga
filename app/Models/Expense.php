@@ -41,8 +41,8 @@ class Expense extends Model
 
     protected function billPhotoUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->bill_photo
-            ? Storage::disk('public')->url($this->bill_photo)
+        return Attribute::get(fn () => $this->bill_photo && $this->exists
+            ? route('expenses.bill-photo', $this)
             : null);
     }
 }
