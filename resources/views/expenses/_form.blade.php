@@ -45,6 +45,17 @@
                 </select>
                 <x-input-error :messages="$errors->get('category')" class="mt-2" />
             </div>
+
+            <div>
+                <label for="festival" class="temple-label">Event <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                <select id="festival" name="festival" class="temple-input">
+                    <option value="" @selected(! old('festival', $expense?->festival))>— None —</option>
+                    @foreach ($festivals as $key => $label)
+                        <option value="{{ $key }}" @selected(old('festival', $expense?->festival) === $key)>{{ $label }}</option>
+                    @endforeach
+                </select>
+                <x-input-error :messages="$errors->get('festival')" class="mt-2" />
+            </div>
         </div>
     </div>
 
@@ -192,6 +203,13 @@
                 </label>
             </div>
             <x-input-error :messages="$errors->get('is_paid')" class="mt-2" />
+
+            <div>
+                <label for="remarks" class="temple-label">Remarks <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                <textarea id="remarks" name="remarks" rows="3" class="temple-input"
+                    placeholder="Any additional notes...">{{ old('remarks', $expense?->remarks) }}</textarea>
+                <x-input-error :messages="$errors->get('remarks')" class="mt-2" />
+            </div>
         </div>
     </div>
 

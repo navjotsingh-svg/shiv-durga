@@ -13,6 +13,7 @@ class Donation extends Model
         'flat_no',
         'amount',
         'donation_date',
+        'festival',
         'payment_method',
         'reference_number',
         'book_receipt_number',
@@ -36,6 +37,11 @@ class Donation extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function getFestivalLabelAttribute(): string
+    {
+        return Festival::labelFor($this->festival);
     }
 
     public function whatsappPhone(): ?string

@@ -21,6 +21,10 @@ class StoreExpenseRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->festival === '') {
+            $this->merge(['festival' => null]);
+        }
+
         if ($this->input('entry_mode') === 'items') {
             $items = collect($this->input('expense_items', []))
                 ->map(function ($item) {
@@ -87,12 +91,14 @@ class StoreExpenseRequest extends FormRequest
             'expense_date' => ['required', 'date'],
             'particular' => [Rule::requiredIf(fn () => $this->input('entry_mode') === 'simple'), 'nullable', 'string', 'max:255'],
             'category' => ['required', Rule::exists('expense_categories', 'key')],
+            'festival' => ['nullable', Rule::exists('festivals', 'key')],
             'bill_date' => ['nullable', 'date'],
             'amount' => [Rule::requiredIf(fn () => $this->input('entry_mode') === 'simple'), 'nullable', 'numeric', 'min:0.01'],
             'expense_items' => [Rule::requiredIf(fn () => $this->input('entry_mode') === 'items'), 'nullable', 'array', 'min:1'],
             'expense_items.*.particular' => ['required_with:expense_items', 'string', 'max:255'],
             'expense_items.*.amount' => ['required_with:expense_items', 'numeric', 'min:0.01'],
             'payment_method' => ['nullable', 'string', 'max:100'],
+            'remarks' => ['nullable', 'string', 'max:1000'],
             'is_paid' => ['nullable', 'boolean'],
             'bill_photos' => ['nullable', 'array', 'max:10'],
             'bill_photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],

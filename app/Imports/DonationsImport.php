@@ -3,6 +3,7 @@
 namespace App\Imports;
 
 use App\Models\Donation;
+use App\Models\Festival;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,9 @@ class DonationsImport implements ToCollection, WithHeadingRow
 
     /** @var array<int, string> */
     public array $errors = [];
+
+    /** @var array<string, true> */
+    public array $createdFestivals = [];
 
     public function __construct(private readonly int $userId) {}
 
@@ -55,6 +59,11 @@ class DonationsImport implements ToCollection, WithHeadingRow
                     $this->errors[] = "Row {$rowNumber}: Book/Receipt No '{$receipt}' already exists in the system.";
 
                     continue;
+                }
+
+                $festivalRaw = $this->value($row, ['event', 'festival']);
+                if (filled($festivalRaw)) {
+                    $data['festival'] = $this->resolveFestival($festivalRaw);
                 }
 
                 try {
@@ -117,6 +126,17 @@ class DonationsImport implements ToCollection, WithHeadingRow
         }
 
         return null;
+    }
+
+    private function resolveFestival(string $value): string
+    {
+        $result = Festival::findOrCreate($value);
+
+        if ($result['created']) {
+            $this->createdFestivals[$result['label']] = true;
+        }
+
+        return $result['key'];
     }
 
     private function parseDate(mixed $value): ?string

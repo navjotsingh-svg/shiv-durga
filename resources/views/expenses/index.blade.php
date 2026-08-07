@@ -42,7 +42,7 @@
                     <div class="temple-filter-panel">
                         <form method="GET">
                             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-4 items-end">
-                                <div class="sm:col-span-2 xl:col-span-4">
+                                <div class="sm:col-span-2 xl:col-span-3">
                                     <label for="search" class="temple-label">Search</label>
                                     <input id="search" name="search" type="text" class="temple-input"
                                         value="{{ request('search') }}" placeholder="Voucher no, particular..." />
@@ -53,6 +53,15 @@
                                         <option value="">All</option>
                                         @foreach ($expenseCategories as $key => $label)
                                             <option value="{{ $key }}" @selected(request('category') === $key)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="xl:col-span-2">
+                                    <label for="festival" class="temple-label">Event</label>
+                                    <select id="festival" name="festival" class="temple-input">
+                                        <option value="">All</option>
+                                        @foreach ($festivals as $key => $label)
+                                            <option value="{{ $key }}" @selected(request('festival') === $key)>{{ $label }}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -103,6 +112,7 @@
                                     <th>Date</th>
                                     <th>Particular</th>
                                     <th>Category</th>
+                                    <th>Event</th>
                                     <th>Bill Date</th>
                                     <th>Payment</th>
                                     <th>Status</th>
@@ -118,6 +128,13 @@
                                         <td class="whitespace-nowrap">{{ $expense->expense_date->format('d M Y') }}</td>
                                         <td class="font-medium text-stone-900 max-w-xs truncate" title="{{ $expense->particular }}">{{ $expense->particular }}</td>
                                         <td><span class="temple-badge-amber">{{ $expense->category_label }}</span></td>
+                                        <td>
+                                            @if ($expense->festival)
+                                                <span class="temple-badge-amber">{{ $expense->festival_label }}</span>
+                                            @else
+                                                —
+                                            @endif
+                                        </td>
                                         <td class="whitespace-nowrap">{{ $expense->bill_date?->format('d M Y') ?? '—' }}</td>
                                         <td><span class="temple-badge-amber">{{ $expense->payment_method ?? '—' }}</span></td>
                                         <td>
@@ -141,17 +158,12 @@
                                             <div class="inline-flex gap-1">
                                                 <a href="{{ route('expenses.show', $expense) }}" class="temple-action-link text-temple-700 hover:bg-orange-100">View</a>
                                                 <a href="{{ route('expenses.edit', $expense) }}" class="temple-action-link text-sky-700 hover:bg-sky-50">Edit</a>
-                                                <form action="{{ route('expenses.destroy', $expense) }}" method="POST" class="inline"
-                                                    onsubmit="return confirm('Delete this expense?')">
-                                                    @csrf @method('DELETE')
-                                                    <button type="submit" class="temple-action-link text-red-600 hover:bg-red-50">Delete</button>
-                                                </form>
                                             </div>
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="10" class="py-16 text-center text-stone-500">No expenses found.</td>
+                                        <td colspan="11" class="py-16 text-center text-stone-500">No expenses found.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

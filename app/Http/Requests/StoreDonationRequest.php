@@ -17,6 +17,13 @@ class StoreDonationRequest extends FormRequest
         return $this->donationRules();
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->festival === '') {
+            $this->merge(['festival' => null]);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -28,6 +35,7 @@ class StoreDonationRequest extends FormRequest
             'flat_no' => ['nullable', 'string', 'max:50'],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'donation_date' => ['required', 'date'],
+            'festival' => ['nullable', Rule::exists('festivals', 'key')],
             'payment_method' => ['required', 'string', 'max:100'],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'book_receipt_number' => [

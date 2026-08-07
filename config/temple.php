@@ -17,4 +17,13 @@ return [
         'Cheque' => 'Cheque',
         'Bank Transfer' => 'Bank Transfer',
     ],
+
+    'festivals' => [
+        'diwali' => 'Diwali',
+        'holi' => 'Holi',
+        'navratri' => 'Navratri',
+        'maha_shivratri' => 'Maha Shivratri',
+        'janmashtami' => 'Janmashtami',
+        'ganesh_chaturthi' => 'Ganesh Chaturthi',
+    ],
 ];

@@ -16,9 +16,11 @@ class ExpensesTemplateExport implements FromCollection, WithHeadings
                 '03-08-2026',
                 'Almond, Oil, Fruits',
                 'Pooja Supplies',
+                'Diwali',
                 '02-08-2026',
                 1800,
                 'Cash',
+                'Paid to vendor',
                 'Almond: 500; Oil: 300; Fruits: 1000',
             ],
             [
@@ -27,8 +29,10 @@ class ExpensesTemplateExport implements FromCollection, WithHeadings
                 'Electricity Bill - July',
                 'Utilities (Electricity, Water)',
                 '',
+                '',
                 3200,
                 'UPI',
+                '',
                 '',
             ],
         ]);
@@ -41,9 +45,11 @@ class ExpensesTemplateExport implements FromCollection, WithHeadings
             'Date',
             'Particular',
             'Category',
+            'Event',
             'Bill Date',
             'Amount',
             'Payment Mode',
+            'Remarks',
             'Item Details',
         ];
     }

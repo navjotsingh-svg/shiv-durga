@@ -14,11 +14,13 @@ class Expense extends Model
         'expense_date',
         'particular',
         'category',
+        'festival',
         'bill_date',
         'amount',
         'expense_items',
         'is_paid',
         'payment_method',
+        'remarks',
         'bill_photos',
         'user_id',
     ];
@@ -73,6 +75,11 @@ class Expense extends Model
     public function getCategoryLabelAttribute(): string
     {
         return ExpenseCategory::labelFor($this->category);
+    }
+
+    public function getFestivalLabelAttribute(): string
+    {
+        return Festival::labelFor($this->festival);
     }
 
     /**

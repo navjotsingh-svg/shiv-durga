@@ -42,6 +42,10 @@ class DonationController extends Controller
             $query->whereDate('donation_date', '<=', $to);
         }
 
+        if ($festival = $request->input('festival')) {
+            $query->where('festival', $festival);
+        }
+
         $totalAmount = (clone $query)->sum('amount');
         $perPage = per_page_limit();
         $donations = $query->paginate($perPage)->withQueryString();
@@ -132,6 +136,10 @@ class DonationController extends Controller
             $message .= " {$import->skipped} row(s) skipped.";
         }
 
+        if ($import->createdFestivals !== []) {
+            $message .= ' New events added: '.implode(', ', array_keys($import->createdFestivals)).'.';
+        }
+
         $redirect = redirect()->route('donations.index')->with('success', $message);
 
         if ($import->errors !== []) {
@@ -156,6 +164,10 @@ class DonationController extends Controller
 
         if ($to = $request->input('to_date')) {
             $query->whereDate('donation_date', '<=', $to);
+        }
+
+        if ($festival = $request->input('festival')) {
+            $query->where('festival', $festival);
         }
 
         return Excel::download(new DonationsExport($query->get()), 'donations_export.xlsx');

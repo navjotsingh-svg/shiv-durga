@@ -23,6 +23,10 @@
                         <p class="font-medium text-gray-900">{{ $donation->donation_date->format('d-m-Y') }}</p>
                     </div>
                     <div>
+                        <p class="text-sm text-gray-500">Event</p>
+                        <p class="font-medium text-gray-900">{{ $donation->festival_label ?: '—' }}</p>
+                    </div>
+                    <div>
                         <p class="text-sm text-gray-500">Donor Name</p>
                         <p class="font-medium text-gray-900">{{ $donation->donor_name }}</p>
                     </div>

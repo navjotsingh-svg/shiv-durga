@@ -14,6 +14,7 @@ class DonationsTemplateExport implements FromCollection, WithHeadings
             [
                 'DN-101',
                 '03-08-2026',
+                'Diwali',
                 'Ramesh Kumar',
                 '9876543210',
                 'A-101',
@@ -28,6 +29,7 @@ class DonationsTemplateExport implements FromCollection, WithHeadings
             [
                 'DN-102',
                 '03-08-2026',
+                '',
                 'Sunita Devi',
                 '9123456789',
                 'B-205',
@@ -47,6 +49,7 @@ class DonationsTemplateExport implements FromCollection, WithHeadings
         return [
             'Book/Receipt No',
             'Date',
+            'Event',
             'Donor Name',
             'Phone Number',
             'Flat No.',

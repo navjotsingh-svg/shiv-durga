@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\FestivalController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('expenses/{expense}/bill-photo/{path}', [ExpenseController::class, 'billPhoto'])->name('expenses.bill-photo');
 
     Route::resource('expenses', ExpenseController::class);
+
+    Route::resource('festivals', FestivalController::class)->except(['show']);
 });
 
 Route::middleware('auth')->group(function () {

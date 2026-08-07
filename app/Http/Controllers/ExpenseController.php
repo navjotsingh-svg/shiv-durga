@@ -42,6 +42,10 @@ class ExpenseController extends Controller
             $query->whereDate('expense_date', '<=', $to);
         }
 
+        if ($festival = $request->input('festival')) {
+            $query->where('festival', $festival);
+        }
+
         $totalAmount = (float) (clone $query)->sum('amount');
         $paidTotal = (float) (clone $query)->where('is_paid', true)->sum('amount');
         $unpaidTotal = (float) (clone $query)->where('is_paid', false)->sum('amount');
@@ -128,6 +132,10 @@ class ExpenseController extends Controller
             $message .= ' New categories added: '.implode(', ', array_keys($import->createdCategories)).'.';
         }
 
+        if ($import->createdFestivals !== []) {
+            $message .= ' New events added: '.implode(', ', array_keys($import->createdFestivals)).'.';
+        }
+
         $redirect = redirect()->route('expenses.index')->with('success', $message);
 
         if ($import->errors !== []) {
@@ -152,6 +160,10 @@ class ExpenseController extends Controller
 
         if ($to = $request->input('to_date')) {
             $query->whereDate('expense_date', '<=', $to);
+        }
+
+        if ($festival = $request->input('festival')) {
+            $query->where('festival', $festival);
         }
 
         return Excel::download(new ExpensesExport($query->get()), 'expenses_export.xlsx');

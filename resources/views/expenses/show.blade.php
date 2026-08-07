@@ -26,6 +26,10 @@
                             <p class="temple-label">Category</p>
                             <p class="mt-1"><span class="temple-badge-amber">{{ $expense->category_label }}</span></p>
                         </div>
+                        <div>
+                            <p class="temple-label">Event</p>
+                            <p class="mt-1"><span class="temple-badge-amber">{{ $expense->festival_label ?: '—' }}</span></p>
+                        </div>
                         <div class="md:col-span-2 lg:col-span-3">
                             <p class="temple-label">Particular</p>
                             <p class="mt-1 font-medium text-stone-900">{{ $expense->particular }}</p>
@@ -83,6 +87,12 @@
                             <p class="temple-label">Recorded By</p>
                             <p class="mt-1 font-medium text-stone-900">{{ $expense->user->name }}</p>
                         </div>
+                        @if ($expense->remarks)
+                            <div class="md:col-span-2 lg:col-span-3">
+                                <p class="temple-label">Remarks</p>
+                                <p class="mt-1 font-medium text-stone-900 whitespace-pre-line">{{ $expense->remarks }}</p>
+                            </div>
+                        @endif
                     </div>
 
                     @if ($expense->hasBillPhotos())

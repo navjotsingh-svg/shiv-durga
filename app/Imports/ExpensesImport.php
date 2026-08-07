@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
+use App\Models\Festival;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,9 @@ class ExpensesImport implements ToCollection, WithHeadingRow
 
     /** @var array<string, true> */
     public array $createdCategories = [];
+
+    /** @var array<string, true> */
+    public array $createdFestivals = [];
 
     public function __construct(private readonly int $userId) {}
 
@@ -55,6 +59,11 @@ class ExpensesImport implements ToCollection, WithHeadingRow
 
                 $categoryKey = $this->resolveCategory($categoryRaw);
                 $data['category'] = $categoryKey;
+
+                $festivalRaw = $this->value($row, ['event', 'festival']);
+                if (filled($festivalRaw)) {
+                    $data['festival'] = $this->resolveFestival($festivalRaw);
+                }
 
                 $voucher = $data['voucher_number'];
 
@@ -101,6 +110,7 @@ class ExpensesImport implements ToCollection, WithHeadingRow
             'bill_date' => $this->parseDate($this->value($row, ['bill_date', 'billdate'])),
             'amount' => $this->parseAmount($this->value($row, ['amount'])),
             'payment_method' => $this->value($row, ['payment_mode', 'payment_method', 'mode']),
+            'remarks' => $this->value($row, ['remarks', 'remark', 'notes']),
             'expense_items' => $this->parseItemDetails($this->value($row, ['item_details', 'items', 'expense_items'])),
         ];
     }
@@ -133,6 +143,17 @@ class ExpensesImport implements ToCollection, WithHeadingRow
 
         if ($result['created']) {
             $this->createdCategories[$result['label']] = true;
+        }
+
+        return $result['key'];
+    }
+
+    private function resolveFestival(string $value): string
+    {
+        $result = Festival::findOrCreate($value);
+
+        if ($result['created']) {
+            $this->createdFestivals[$result['label']] = true;
         }
 
         return $result['key'];

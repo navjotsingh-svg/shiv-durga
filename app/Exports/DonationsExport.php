@@ -25,6 +25,7 @@ class DonationsExport implements FromCollection, WithHeadings, WithMapping
         return [
             'Book/Receipt No',
             'Date',
+            'Event',
             'Donor Name',
             'Phone Number',
             'Flat No.',
@@ -46,6 +47,7 @@ class DonationsExport implements FromCollection, WithHeadings, WithMapping
         return [
             $donation->book_receipt_number,
             $donation->donation_date->format('d-m-Y'),
+            $donation->festival_label,
             $donation->donor_name,
             $donation->phone,
             $donation->flat_no,

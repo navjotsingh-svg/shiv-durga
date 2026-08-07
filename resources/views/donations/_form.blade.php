@@ -18,6 +18,17 @@
     </div>
 
     <div>
+        <x-input-label for="festival" value="Event" />
+        <select id="festival" name="festival" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500">
+            <option value="" @selected(! old('festival', $donation?->festival))>— None —</option>
+            @foreach ($festivals as $key => $label)
+                <option value="{{ $key }}" @selected(old('festival', $donation?->festival) === $key)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <x-input-error :messages="$errors->get('festival')" class="mt-2" />
+    </div>
+
+    <div>
         <x-input-label for="donor_name" value="Donor Name *" />
         <x-text-input id="donor_name" name="donor_name" type="text" class="mt-1 block w-full"
             :value="old('donor_name', $donation?->donor_name)" required />

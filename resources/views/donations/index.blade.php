@@ -42,10 +42,19 @@
                     <div class="temple-filter-panel">
                         <form method="GET">
                             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-4 items-end">
-                                <div class="sm:col-span-2 xl:col-span-5">
+                                <div class="sm:col-span-2 xl:col-span-4">
                                     <label for="search" class="temple-label">Search</label>
                                     <input id="search" name="search" type="text" class="temple-input"
                                         value="{{ request('search') }}" placeholder="Name, phone, flat, receipt..." />
+                                </div>
+                                <div class="xl:col-span-2">
+                                    <label for="festival" class="temple-label">Event</label>
+                                    <select id="festival" name="festival" class="temple-input">
+                                        <option value="">All</option>
+                                        @foreach ($festivals as $key => $label)
+                                            <option value="{{ $key }}" @selected(request('festival') === $key)>{{ $label }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="xl:col-span-2">
                                     <label for="from_date" class="temple-label">From Date</label>
@@ -88,6 +97,7 @@
                                 <tr>
                                     <th>Book/Receipt No</th>
                                     <th>Date</th>
+                                    <th>Event</th>
                                     <th>Donor Name</th>
                                     <th>Phone</th>
                                     <th>Flat No.</th>
@@ -107,6 +117,13 @@
                                     <tr>
                                         <td class="font-semibold text-temple-800">{{ $donation->book_receipt_number }}</td>
                                         <td class="whitespace-nowrap">{{ $donation->donation_date->format('d M Y') }}</td>
+                                        <td>
+                                            @if ($donation->festival)
+                                                <span class="temple-badge-amber">{{ $donation->festival_label }}</span>
+                                            @else
+                                                —
+                                            @endif
+                                        </td>
                                         <td class="font-medium text-stone-900">{{ $donation->donor_name }}</td>
                                         <td>{{ $donation->phone ?? '—' }}</td>
                                         <td>{{ $donation->flat_no ?? '—' }}</td>
