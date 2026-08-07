@@ -56,7 +56,12 @@
                                     <input id="to_date" name="to_date" type="date" class="temple-input" value="{{ request('to_date') }}" />
                                 </div>
                                 <div class="xl:col-span-1">
-                                    <x-per-page-select :current="$perPage" />
+                                    <label for="per_page" class="temple-label">Per page</label>
+                                    <select id="per_page" name="per_page" class="temple-input" onchange="this.form.submit()">
+                                        @foreach ([10, 20, 50, 100] as $limit)
+                                            <option value="{{ $limit }}" @selected((int) $perPage === $limit)>{{ $limit }}</option>
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <div class="sm:col-span-2 xl:col-span-2 flex flex-wrap gap-2">
                                     <button type="submit" class="temple-btn-muted flex-1 sm:flex-none">
