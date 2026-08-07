@@ -84,28 +84,35 @@
             <span class="temple-form-section-icon">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             </span>
-            Bill Photo <span class="normal-case font-normal text-stone-400 text-xs">(optional)</span>
+            Bill Photos <span class="normal-case font-normal text-stone-400 text-xs">(optional, up to 10)</span>
         </div>
 
-        <label for="bill_photo" class="temple-file-upload">
-            <input id="bill_photo" name="bill_photo" type="file" accept="image/jpeg,image/jpg,image/png,image/webp" />
+        <label for="bill_photos" class="temple-file-upload">
+            <input id="bill_photos" name="bill_photos[]" type="file" accept="image/jpeg,image/jpg,image/png,image/webp" multiple />
             <svg class="mx-auto h-10 w-10 text-temple-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
             </svg>
-            <p class="text-sm font-semibold text-stone-700">Click to upload bill photo</p>
-            <p class="mt-1 text-xs text-stone-500">JPG, PNG or WEBP · Max 5 MB</p>
+            <p class="text-sm font-semibold text-stone-700">Click to upload bill photos</p>
+            <p class="mt-1 text-xs text-stone-500">Select one or more · JPG, PNG or WEBP · Max 5 MB each</p>
         </label>
 
-        @if ($expense?->bill_photo)
-            <div class="mt-4 flex items-center gap-4 p-4 rounded-lg bg-white border border-orange-100">
-                <img src="{{ $expense->bill_photo_url }}" alt="Current bill" class="h-20 w-20 rounded-lg object-cover border border-orange-100 shadow-sm">
-                <div>
-                    <p class="text-sm font-semibold text-stone-700">Current bill photo</p>
-                    <a href="{{ $expense->bill_photo_url }}" target="_blank" class="text-sm text-temple-700 hover:underline mt-1 inline-block">View full size</a>
+        @if ($expense?->hasBillPhotos())
+            <div class="mt-4 space-y-3">
+                <p class="text-sm font-semibold text-stone-700">Current bill photos</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @foreach ($expense->billPhotosList() as $index => $photo)
+                        <label class="flex items-center gap-3 p-3 rounded-lg bg-white border border-orange-100 cursor-pointer hover:bg-orange-50/50">
+                            <input type="checkbox" name="remove_bill_photos[]" value="{{ $photo }}" class="rounded border-orange-300 text-temple-600 focus:ring-temple-500">
+                            <img src="{{ $expense->billPhotoRoute($index) }}" alt="Bill photo {{ $index + 1 }}" class="h-16 w-16 rounded-lg object-cover border border-orange-100">
+                            <span class="text-sm text-stone-600">Remove photo {{ $index + 1 }}</span>
+                        </label>
+                    @endforeach
                 </div>
+                <p class="text-xs text-stone-500">Check photos to remove, then upload new ones below if needed.</p>
             </div>
         @endif
 
-        <x-input-error :messages="$errors->get('bill_photo')" class="mt-2" />
+        <x-input-error :messages="$errors->get('bill_photos')" class="mt-2" />
+        <x-input-error :messages="$errors->get('bill_photos.*')" class="mt-2" />
     </div>
 </div>

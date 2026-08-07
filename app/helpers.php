@@ -24,3 +24,12 @@ if (! function_exists('format_inr')) {
         return '₹'.$integer.'.'.$decimal;
     }
 }
+
+if (! function_exists('per_page_limit')) {
+    function per_page_limit(int $default = 20): int
+    {
+        $perPage = (int) request()->input('per_page', $default);
+
+        return in_array($perPage, [10, 20, 50, 100], true) ? $perPage : $default;
+    }
+}

@@ -21,7 +21,7 @@ class ExpenseController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Expense::query()->orderBy('expense_date')->orderBy('id');
+        $query = Expense::query()->latest('expense_date')->latest('id');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -43,9 +43,10 @@ class ExpenseController extends Controller
         }
 
         $totalAmount = (clone $query)->sum('amount');
-        $expenses = $query->paginate(20)->withQueryString();
+        $perPage = per_page_limit();
+        $expenses = $query->paginate($perPage)->withQueryString();
 
-        return view('expenses.index', compact('expenses', 'totalAmount'));
+        return view('expenses.index', compact('expenses', 'totalAmount', 'perPage'));
     }
 
     public function create(): View
@@ -55,8 +56,8 @@ class ExpenseController extends Controller
 
     public function store(StoreExpenseRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except('bill_photo');
-        $data['bill_photo'] = $this->storeBillPhoto($request->file('bill_photo'));
+        $data = $request->safe()->except(['bill_photos', 'remove_bill_photos']);
+        $data['bill_photos'] = $this->storeBillPhotos($request->file('bill_photos', []));
         $data['user_id'] = $request->user()->id;
 
         Expense::create($data);
@@ -77,12 +78,12 @@ class ExpenseController extends Controller
 
     public function update(UpdateExpenseRequest $request, Expense $expense): RedirectResponse
     {
-        $data = $request->safe()->except('bill_photo');
-
-        if ($request->hasFile('bill_photo')) {
-            $this->deleteBillPhoto($expense->bill_photo);
-            $data['bill_photo'] = $this->storeBillPhoto($request->file('bill_photo'));
-        }
+        $data = $request->safe()->except(['bill_photos', 'remove_bill_photos']);
+        $data['bill_photos'] = $this->syncBillPhotos(
+            $expense,
+            $request->file('bill_photos', []),
+            $request->input('remove_bill_photos', [])
+        );
 
         $expense->update($data);
 
@@ -92,7 +93,7 @@ class ExpenseController extends Controller
 
     public function destroy(Expense $expense): RedirectResponse
     {
-        $this->deleteBillPhoto($expense->bill_photo);
+        $this->deleteBillPhotos($expense->billPhotosList());
         $expense->delete();
 
         return redirect()->route('expenses.index')
@@ -139,7 +140,7 @@ class ExpenseController extends Controller
 
     public function export(Request $request): BinaryFileResponse
     {
-        $query = Expense::query()->orderBy('expense_date')->orderBy('id');
+        $query = Expense::query()->latest('expense_date')->latest('id');
 
         if ($from = $request->input('from_date')) {
             $query->whereDate('expense_date', '>=', $from);
@@ -152,28 +153,70 @@ class ExpenseController extends Controller
         return Excel::download(new ExpensesExport($query->get()), 'expenses_export.xlsx');
     }
 
-    public function billPhoto(Expense $expense): Response
+    public function billPhoto(Expense $expense, int $photo): Response
     {
-        if (! $expense->bill_photo || ! Storage::disk('public')->exists($expense->bill_photo)) {
+        $photos = $expense->billPhotosList();
+
+        if (! isset($photos[$photo]) || ! Storage::disk('public')->exists($photos[$photo])) {
             abort(404);
         }
 
-        return Storage::disk('public')->response($expense->bill_photo);
+        return Storage::disk('public')->response($photos[$photo]);
     }
 
-    private function storeBillPhoto(?UploadedFile $file): ?string
+    /**
+     * @param  array<int, UploadedFile>|null  $files
+     * @return array<int, string>|null
+     */
+    private function storeBillPhotos(?array $files): ?array
     {
-        if (! $file) {
+        if (blank($files)) {
             return null;
         }
 
-        return $file->store('expense-bills', 'public');
+        $paths = [];
+
+        foreach ($files as $file) {
+            if ($file instanceof UploadedFile) {
+                $paths[] = $file->store('expense-bills', 'public');
+            }
+        }
+
+        return $paths !== [] ? $paths : null;
     }
 
-    private function deleteBillPhoto(?string $path): void
+    /**
+     * @param  array<int, UploadedFile>|null  $newFiles
+     * @param  array<int, string>  $removePaths
+     * @return array<int, string>|null
+     */
+    private function syncBillPhotos(Expense $expense, ?array $newFiles, array $removePaths): ?array
     {
-        if ($path && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
+        $photos = $expense->billPhotosList();
+
+        foreach ($removePaths as $path) {
+            if (in_array($path, $photos, true)) {
+                $this->deleteBillPhotos([$path]);
+                $photos = array_values(array_filter($photos, fn ($stored) => $stored !== $path));
+            }
+        }
+
+        if (filled($newFiles)) {
+            $photos = array_merge($photos, $this->storeBillPhotos($newFiles) ?? []);
+        }
+
+        return $photos !== [] ? $photos : null;
+    }
+
+    /**
+     * @param  array<int, string>  $paths
+     */
+    private function deleteBillPhotos(array $paths): void
+    {
+        foreach ($paths as $path) {
+            if ($path && Storage::disk('public')->exists($path)) {
+                Storage::disk('public')->delete($path);
+            }
         }
     }
 }

@@ -64,7 +64,10 @@
                                     <label for="to_date" class="temple-label">To Date</label>
                                     <input id="to_date" name="to_date" type="date" class="temple-input" value="{{ request('to_date') }}" />
                                 </div>
-                                <div class="sm:col-span-2 xl:col-span-2 flex flex-wrap gap-2">
+                                <div class="xl:col-span-1">
+                                    <x-per-page-select :current="$perPage" />
+                                </div>
+                                <div class="sm:col-span-2 xl:col-span-1 flex flex-wrap gap-2">
                                     <button type="submit" class="temple-btn-muted flex-1 sm:flex-none">Filter</button>
                                     <a href="{{ route('expenses.index') }}" class="temple-btn-secondary flex-1 sm:flex-none">Reset</a>
                                 </div>
@@ -89,7 +92,7 @@
                                     <th>Category</th>
                                     <th>Bill Date</th>
                                     <th class="is-right">Amount</th>
-                                    <th>Bill Photo</th>
+                                    <th>Bill Photos</th>
                                     <th class="is-right">Actions</th>
                                 </tr>
                             </thead>
@@ -103,8 +106,10 @@
                                         <td class="whitespace-nowrap">{{ $expense->bill_date?->format('d M Y') ?? '—' }}</td>
                                         <td class="text-right font-bold text-red-700 whitespace-nowrap">₹{{ number_format($expense->amount, 2) }}</td>
                                         <td>
-                                            @if ($expense->bill_photo)
-                                                <a href="{{ $expense->bill_photo_url }}" target="_blank" class="temple-action-link text-temple-700 hover:bg-orange-100">View</a>
+                                            @if ($expense->hasBillPhotos())
+                                                <a href="{{ route('expenses.show', $expense) }}#bill-photos" class="temple-action-link text-temple-700 hover:bg-orange-100">
+                                                    {{ count($expense->billPhotosList()) }} photo(s)
+                                                </a>
                                             @else
                                                 —
                                             @endif

@@ -35,7 +35,10 @@ class StoreExpenseRequest extends FormRequest
             'category' => ['required', Rule::exists('expense_categories', 'key')],
             'bill_date' => ['nullable', 'date'],
             'amount' => ['required', 'numeric', 'min:0.01'],
-            'bill_photo' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            'bill_photos' => ['nullable', 'array', 'max:10'],
+            'bill_photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            'remove_bill_photos' => ['nullable', 'array'],
+            'remove_bill_photos.*' => ['string'],
         ];
     }
 }

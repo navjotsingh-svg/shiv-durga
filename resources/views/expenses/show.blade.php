@@ -44,13 +44,18 @@
                         </div>
                     </div>
 
-                    @if ($expense->bill_photo)
-                        <div>
-                            <p class="temple-label mb-2">Bill Photo</p>
-                            <a href="{{ $expense->bill_photo_url }}" target="_blank" class="inline-block">
-                                <img src="{{ $expense->bill_photo_url }}" alt="Bill photo"
-                                    class="max-h-80 rounded-xl border border-orange-100 shadow-sm hover:shadow-md transition">
-                            </a>
+                    @if ($expense->hasBillPhotos())
+                        <div id="bill-photos">
+                            <p class="temple-label mb-3">Bill Photos ({{ count($expense->billPhotosList()) }})</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                @foreach ($expense->billPhotosList() as $index => $photo)
+                                    <a href="{{ $expense->billPhotoRoute($index) }}" target="_blank" class="block group">
+                                        <img src="{{ $expense->billPhotoRoute($index) }}" alt="Bill photo {{ $index + 1 }}"
+                                            class="w-full h-48 rounded-xl border border-orange-100 object-cover shadow-sm group-hover:shadow-md transition">
+                                        <p class="mt-2 text-xs font-semibold text-temple-700 text-center">Photo {{ $index + 1 }}</p>
+                                    </a>
+                                @endforeach
+                            </div>
                         </div>
                     @endif
 

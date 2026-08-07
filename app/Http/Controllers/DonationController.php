@@ -20,7 +20,7 @@ class DonationController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Donation::query()->orderBy('donation_date')->orderBy('id');
+        $query = Donation::query()->latest('donation_date')->latest('id');
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -42,9 +42,10 @@ class DonationController extends Controller
         }
 
         $totalAmount = (clone $query)->sum('amount');
-        $donations = $query->paginate(20)->withQueryString();
+        $perPage = per_page_limit();
+        $donations = $query->paginate($perPage)->withQueryString();
 
-        return view('donations.index', compact('donations', 'totalAmount'));
+        return view('donations.index', compact('donations', 'totalAmount', 'perPage'));
     }
 
     public function create(): View
@@ -137,7 +138,7 @@ class DonationController extends Controller
 
     public function export(Request $request): BinaryFileResponse
     {
-        $query = Donation::query()->orderBy('donation_date')->orderBy('id');
+        $query = Donation::query()->latest('donation_date')->latest('id');
 
         if ($from = $request->input('from_date')) {
             $query->whereDate('donation_date', '>=', $from);
