@@ -39,6 +39,16 @@
                             <p class="mt-1 text-2xl font-bold text-red-700">₹{{ number_format($expense->amount, 2) }}</p>
                         </div>
                         <div>
+                            <p class="temple-label">Payment Status</p>
+                            <p class="mt-1">
+                                @if ($expense->is_paid)
+                                    <span class="temple-badge-green">Paid</span>
+                                @else
+                                    <span class="temple-badge-slate">Unpaid</span>
+                                @endif
+                            </p>
+                        </div>
+                        <div>
                             <p class="temple-label">Recorded By</p>
                             <p class="mt-1 font-medium text-stone-900">{{ $expense->user->name }}</p>
                         </div>
@@ -49,8 +59,8 @@
                             <p class="temple-label mb-3">Bill Photos ({{ count($expense->billPhotosList()) }})</p>
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 @foreach ($expense->billPhotosList() as $index => $photo)
-                                    <a href="{{ $expense->billPhotoRoute($index) }}" target="_blank" class="block group">
-                                        <img src="{{ $expense->billPhotoRoute($index) }}" alt="Bill photo {{ $index + 1 }}"
+                                    <a href="{{ $expense->billPhotoRoute($photo) }}" target="_blank" class="block group">
+                                        <img src="{{ $expense->billPhotoRoute($photo) }}" alt="Bill photo {{ $index + 1 }}"
                                             class="w-full h-48 rounded-xl border border-orange-100 object-cover shadow-sm group-hover:shadow-md transition">
                                         <p class="mt-2 text-xs font-semibold text-temple-700 text-center">Photo {{ $index + 1 }}</p>
                                     </a>

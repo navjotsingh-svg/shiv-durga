@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Schema;
 
 class Expense extends Model
 {
@@ -15,6 +16,7 @@ class Expense extends Model
         'category',
         'bill_date',
         'amount',
+        'is_paid',
         'bill_photos',
         'user_id',
     ];
@@ -25,6 +27,7 @@ class Expense extends Model
             'expense_date' => 'date',
             'bill_date' => 'date',
             'amount' => 'decimal:2',
+            'is_paid' => 'boolean',
             'bill_photos' => 'array',
         ];
     }
@@ -44,7 +47,30 @@ class Expense extends Model
      */
     public function billPhotosList(): array
     {
-        return array_values($this->bill_photos ?? []);
+        $photos = $this->bill_photos;
+
+        if (is_string($photos)) {
+            $photos = json_decode($photos, true);
+        }
+
+        if (! is_array($photos)) {
+            $photos = [];
+        }
+
+        if ($photos === [] && Schema::hasColumn($this->getTable(), 'bill_photo')) {
+            $legacy = $this->attributes['bill_photo'] ?? null;
+
+            if (filled($legacy)) {
+                $photos = [$legacy];
+            }
+        }
+
+        return collect($photos)
+            ->filter(fn ($path) => is_string($path) && $path !== '')
+            ->map(fn (string $path) => $this->normalizePhotoPath($path))
+            ->unique()
+            ->values()
+            ->all();
     }
 
     public function hasBillPhotos(): bool
@@ -52,17 +78,52 @@ class Expense extends Model
         return $this->billPhotosList() !== [];
     }
 
-    public function billPhotoRoute(int $index): ?string
+    public function billPhotoRoute(string $path): ?string
     {
-        if (! isset($this->billPhotosList()[$index]) || ! $this->exists) {
+        if (! $this->exists || ! in_array($path, $this->billPhotosList(), true)) {
             return null;
         }
 
-        return route('expenses.bill-photo', ['expense' => $this, 'photo' => $index]);
+        return route('expenses.bill-photo', [
+            'expense' => $this,
+            'path' => $this->encodePhotoPath($path),
+        ]);
+    }
+
+    public static function encodePhotoPath(string $path): string
+    {
+        return rtrim(strtr(base64_encode($path), '+/', '-_'), '=');
+    }
+
+    public static function decodePhotoPath(string $encoded): ?string
+    {
+        $padding = strlen($encoded) % 4;
+        if ($padding > 0) {
+            $encoded .= str_repeat('=', 4 - $padding);
+        }
+
+        $decoded = base64_decode(strtr($encoded, '-_', '+/'), true);
+
+        return $decoded === false ? null : $decoded;
     }
 
     protected function billPhotoUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->billPhotoRoute(0));
+        return Attribute::get(function () {
+            $photos = $this->billPhotosList();
+
+            return isset($photos[0]) ? $this->billPhotoRoute($photos[0]) : null;
+        });
+    }
+
+    private function normalizePhotoPath(string $path): string
+    {
+        $path = ltrim(str_replace('\\', '/', $path), '/');
+
+        if (str_starts_with($path, 'storage/')) {
+            $path = substr($path, 8);
+        }
+
+        return $path;
     }
 }

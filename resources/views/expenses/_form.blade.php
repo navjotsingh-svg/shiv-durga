@@ -76,6 +76,17 @@
                     <x-input-error :messages="$errors->get('bill_date')" class="mt-2" />
                 </div>
             </div>
+
+            <div class="flex items-center gap-3 p-4 rounded-lg border border-orange-100 bg-white">
+                <input type="hidden" name="is_paid" value="0">
+                <input id="is_paid" name="is_paid" type="checkbox" value="1"
+                    class="h-5 w-5 rounded border-orange-300 text-temple-600 focus:ring-temple-500"
+                    @checked(old('is_paid', $expense?->is_paid ?? false)) />
+                <label for="is_paid" class="text-sm font-semibold text-stone-800 cursor-pointer">
+                    Mark as Paid
+                </label>
+            </div>
+            <x-input-error :messages="$errors->get('is_paid')" class="mt-2" />
         </div>
     </div>
 
@@ -103,7 +114,7 @@
                     @foreach ($expense->billPhotosList() as $index => $photo)
                         <label class="flex items-center gap-3 p-3 rounded-lg bg-white border border-orange-100 cursor-pointer hover:bg-orange-50/50">
                             <input type="checkbox" name="remove_bill_photos[]" value="{{ $photo }}" class="rounded border-orange-300 text-temple-600 focus:ring-temple-500">
-                            <img src="{{ $expense->billPhotoRoute($index) }}" alt="Bill photo {{ $index + 1 }}" class="h-16 w-16 rounded-lg object-cover border border-orange-100">
+                            <img src="{{ $expense->billPhotoRoute($photo) }}" alt="Bill photo {{ $index + 1 }}" class="h-16 w-16 rounded-lg object-cover border border-orange-100">
                             <span class="text-sm text-stone-600">Remove photo {{ $index + 1 }}</span>
                         </label>
                     @endforeach

@@ -57,6 +57,7 @@ class ExpenseController extends Controller
     public function store(StoreExpenseRequest $request): RedirectResponse
     {
         $data = $request->safe()->except(['bill_photos', 'remove_bill_photos']);
+        $data['is_paid'] = $request->boolean('is_paid');
         $data['bill_photos'] = $this->storeBillPhotos($request->file('bill_photos', []));
         $data['user_id'] = $request->user()->id;
 
@@ -79,6 +80,7 @@ class ExpenseController extends Controller
     public function update(UpdateExpenseRequest $request, Expense $expense): RedirectResponse
     {
         $data = $request->safe()->except(['bill_photos', 'remove_bill_photos']);
+        $data['is_paid'] = $request->boolean('is_paid');
         $data['bill_photos'] = $this->syncBillPhotos(
             $expense,
             $request->file('bill_photos', []),
@@ -153,15 +155,19 @@ class ExpenseController extends Controller
         return Excel::download(new ExpensesExport($query->get()), 'expenses_export.xlsx');
     }
 
-    public function billPhoto(Expense $expense, int $photo): Response
+    public function billPhoto(Expense $expense, string $path): Response
     {
-        $photos = $expense->billPhotosList();
+        $decodedPath = Expense::decodePhotoPath($path);
 
-        if (! isset($photos[$photo]) || ! Storage::disk('public')->exists($photos[$photo])) {
+        if ($decodedPath === null || ! in_array($decodedPath, $expense->billPhotosList(), true)) {
             abort(404);
         }
 
-        return Storage::disk('public')->response($photos[$photo]);
+        if (! Storage::disk('public')->exists($decodedPath)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($decodedPath);
     }
 
     /**

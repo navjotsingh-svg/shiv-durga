@@ -96,6 +96,7 @@
                                     <th>Particular</th>
                                     <th>Category</th>
                                     <th>Bill Date</th>
+                                    <th>Status</th>
                                     <th class="is-right">Amount</th>
                                     <th>Bill Photos</th>
                                     <th class="is-right">Actions</th>
@@ -109,6 +110,13 @@
                                         <td class="font-medium text-stone-900 max-w-xs truncate" title="{{ $expense->particular }}">{{ $expense->particular }}</td>
                                         <td><span class="temple-badge-amber">{{ $expense->category_label }}</span></td>
                                         <td class="whitespace-nowrap">{{ $expense->bill_date?->format('d M Y') ?? '—' }}</td>
+                                        <td>
+                                            @if ($expense->is_paid)
+                                                <span class="temple-badge-green">Paid</span>
+                                            @else
+                                                <span class="temple-badge-slate">Unpaid</span>
+                                            @endif
+                                        </td>
                                         <td class="text-right font-bold text-red-700 whitespace-nowrap">₹{{ number_format($expense->amount, 2) }}</td>
                                         <td>
                                             @if ($expense->hasBillPhotos())
@@ -133,7 +141,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="8" class="py-16 text-center text-stone-500">No expenses found.</td>
+                                        <td colspan="9" class="py-16 text-center text-stone-500">No expenses found.</td>
                                     </tr>
                                 @endforelse
                             </tbody>
