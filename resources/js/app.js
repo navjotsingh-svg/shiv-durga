@@ -1,5 +1,6 @@
 import './bootstrap';
 import './donation-share';
+import './expense-form';
 
 import Alpine from 'alpinejs';
 

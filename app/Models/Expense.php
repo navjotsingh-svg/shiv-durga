@@ -16,7 +16,9 @@ class Expense extends Model
         'category',
         'bill_date',
         'amount',
+        'expense_items',
         'is_paid',
+        'payment_method',
         'bill_photos',
         'user_id',
     ];
@@ -27,9 +29,40 @@ class Expense extends Model
             'expense_date' => 'date',
             'bill_date' => 'date',
             'amount' => 'decimal:2',
+            'expense_items' => 'array',
             'is_paid' => 'boolean',
             'bill_photos' => 'array',
         ];
+    }
+
+    public function hasItemizedDetails(): bool
+    {
+        return is_array($this->expense_items) && $this->expense_items !== [];
+    }
+
+    /**
+     * @return array<int, array{particular: string, amount: float|string}>
+     */
+    public function formItems(): array
+    {
+        if ($this->hasItemizedDetails()) {
+            return collect($this->expense_items)
+                ->map(fn (array $item) => [
+                    'particular' => (string) ($item['particular'] ?? ''),
+                    'amount' => $item['amount'] ?? '',
+                ])
+                ->values()
+                ->all();
+        }
+
+        if (filled($this->particular)) {
+            return [[
+                'particular' => $this->particular,
+                'amount' => $this->amount,
+            ]];
+        }
+
+        return [['particular' => '', 'amount' => '']];
     }
 
     public function user(): BelongsTo

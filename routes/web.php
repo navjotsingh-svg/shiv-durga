@@ -20,6 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('donations/template', [DonationController::class, 'downloadTemplate'])->name('donations.template');
     Route::get('donations/export', [DonationController::class, 'export'])->name('donations.export');
     Route::get('donations/{donation}/receipt', [DonationController::class, 'receipt'])->name('donations.receipt');
+    Route::post('donations/{donation}/whatsapp-share', [DonationController::class, 'recordWhatsappShare'])->name('donations.whatsapp-share');
 
     Route::resource('donations', DonationController::class);
     Route::get('expenses/import', [ExpenseController::class, 'importForm'])->name('expenses.import');

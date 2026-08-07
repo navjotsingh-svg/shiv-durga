@@ -98,6 +98,7 @@
                                     <th>Treasurer</th>
                                     <th>Collection By</th>
                                     <th>Remarks</th>
+                                    <th>Shared</th>
                                     <th class="is-right">Actions</th>
                                 </tr>
                             </thead>
@@ -124,6 +125,9 @@
                                         </td>
                                         <td>{{ $donation->collection_by ?? '—' }}</td>
                                         <td class="max-w-[10rem] truncate" title="{{ $donation->remarks }}">{{ $donation->remarks ?? '—' }}</td>
+                                        <td class="whitespace-nowrap">
+                                            <span data-donation-share-count="{{ $donation->id }}" class="temple-badge-green">{{ $donation->whatsapp_share_count }}</span>
+                                        </td>
                                         <td class="text-right whitespace-nowrap">
                                             <div class="inline-flex flex-wrap justify-end gap-1">
                                                 <x-receipt-pdf :donation="$donation" label="Receipt" />
@@ -135,7 +139,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="13" class="py-16 text-center">
+                                        <td colspan="14" class="py-16 text-center">
                                             <div class="text-stone-400">
                                                 <svg class="mx-auto h-12 w-12 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                                 <p class="font-medium text-stone-500">No donations found</p>

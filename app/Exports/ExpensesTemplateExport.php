@@ -14,10 +14,12 @@ class ExpensesTemplateExport implements FromCollection, WithHeadings
             [
                 'VCH-0101',
                 '03-08-2026',
-                'Flower & Pooja Supplies',
+                'Almond, Oil, Fruits',
                 'Pooja Supplies',
                 '02-08-2026',
-                2500,
+                1800,
+                'Cash',
+                'Almond: 500; Oil: 300; Fruits: 1000',
             ],
             [
                 'VCH-0102',
@@ -26,6 +28,8 @@ class ExpensesTemplateExport implements FromCollection, WithHeadings
                 'Utilities (Electricity, Water)',
                 '',
                 3200,
+                'UPI',
+                '',
             ],
         ]);
     }
@@ -39,6 +43,8 @@ class ExpensesTemplateExport implements FromCollection, WithHeadings
             'Category',
             'Bill Date',
             'Amount',
+            'Payment Mode',
+            'Item Details',
         ];
     }
 }

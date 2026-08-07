@@ -29,6 +29,8 @@ class ExpensesExport implements FromCollection, WithHeadings, WithMapping
             'Category',
             'Bill Date',
             'Amount',
+            'Payment Mode',
+            'Item Details',
         ];
     }
 
@@ -44,6 +46,10 @@ class ExpensesExport implements FromCollection, WithHeadings, WithMapping
             $expense->category_label,
             $expense->bill_date?->format('d-m-Y'),
             $expense->amount,
+            $expense->payment_method,
+            $expense->hasItemizedDetails()
+                ? collect($expense->expense_items)->map(fn ($item) => ($item['particular'] ?? '').': '.($item['amount'] ?? 0))->implode('; ')
+                : '',
         ];
     }
 }

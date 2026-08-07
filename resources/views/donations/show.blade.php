@@ -62,6 +62,12 @@
                         <p class="text-sm text-gray-500">Recorded By</p>
                         <p class="font-medium text-gray-900">{{ $donation->user->name }}</p>
                     </div>
+                    <div>
+                        <p class="text-sm text-gray-500">WhatsApp Shares</p>
+                        <p class="font-medium text-gray-900">
+                            <span data-donation-share-count="{{ $donation->id }}" class="temple-badge-green">{{ $donation->whatsapp_share_count }}</span>
+                        </p>
+                    </div>
                 </div>
                 @if ($donation->remarks)
                     <div>

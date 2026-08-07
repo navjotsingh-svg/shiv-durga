@@ -20,6 +20,7 @@ class Donation extends Model
         'amount_given_to_treasurer',
         'collection_by',
         'remarks',
+        'whatsapp_share_count',
         'user_id',
     ];
 
@@ -28,6 +29,7 @@ class Donation extends Model
         return [
             'donation_date' => 'date',
             'amount' => 'decimal:2',
+            'whatsapp_share_count' => 'integer',
         ];
     }
 

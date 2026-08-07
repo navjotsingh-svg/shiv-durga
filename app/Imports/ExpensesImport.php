@@ -100,6 +100,8 @@ class ExpensesImport implements ToCollection, WithHeadingRow
             'category' => null,
             'bill_date' => $this->parseDate($this->value($row, ['bill_date', 'billdate'])),
             'amount' => $this->parseAmount($this->value($row, ['amount'])),
+            'payment_method' => $this->value($row, ['payment_mode', 'payment_method', 'mode']) ?? 'Cash',
+            'expense_items' => $this->parseItemDetails($this->value($row, ['item_details', 'items', 'expense_items'])),
         ];
     }
 
@@ -172,5 +174,39 @@ class ExpensesImport implements ToCollection, WithHeadingRow
         $amount = (float) preg_replace('/[^\d.\-]/', '', (string) $value);
 
         return $amount > 0 ? $amount : null;
+    }
+
+    /**
+     * @return array<int, array{particular: string, amount: float}>|null
+     */
+    private function parseItemDetails(mixed $value): ?array
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        $items = [];
+        $parts = preg_split('/[;|]+/', (string) $value) ?: [];
+
+        foreach ($parts as $part) {
+            $part = trim($part);
+
+            if ($part === '') {
+                continue;
+            }
+
+            if (preg_match('/^(.+?)\s*[:=-]\s*([\d.,]+)$/', $part, $matches)) {
+                $amount = $this->parseAmount($matches[2]);
+
+                if ($amount !== null) {
+                    $items[] = [
+                        'particular' => trim($matches[1]),
+                        'amount' => $amount,
+                    ];
+                }
+            }
+        }
+
+        return $items !== [] ? $items : null;
     }
 }

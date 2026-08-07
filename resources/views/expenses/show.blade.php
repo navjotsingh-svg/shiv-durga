@@ -30,6 +30,33 @@
                             <p class="temple-label">Particular</p>
                             <p class="mt-1 font-medium text-stone-900">{{ $expense->particular }}</p>
                         </div>
+                        @if ($expense->hasItemizedDetails())
+                            <div class="md:col-span-2 lg:col-span-3">
+                                <p class="temple-label mb-2">Item Breakdown</p>
+                                <div class="rounded-xl border border-orange-100 overflow-hidden">
+                                    <table class="w-full text-sm">
+                                        <thead class="bg-orange-50/80">
+                                            <tr>
+                                                <th class="px-4 py-2 text-left font-semibold text-stone-600">Item</th>
+                                                <th class="px-4 py-2 text-right font-semibold text-stone-600">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($expense->expense_items as $item)
+                                                <tr class="border-t border-orange-50">
+                                                    <td class="px-4 py-2 text-stone-800">{{ $item['particular'] ?? '—' }}</td>
+                                                    <td class="px-4 py-2 text-right font-semibold text-stone-900">₹{{ number_format((float) ($item['amount'] ?? 0), 2) }}</td>
+                                                </tr>
+                                            @endforeach
+                                            <tr class="border-t border-orange-100 bg-stone-50/80">
+                                                <td class="px-4 py-2 font-bold text-stone-800">Total</td>
+                                                <td class="px-4 py-2 text-right font-bold text-red-700">₹{{ number_format($expense->amount, 2) }}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        @endif
                         <div>
                             <p class="temple-label">Bill Date</p>
                             <p class="mt-1 font-medium text-stone-900">{{ $expense->bill_date?->format('d M Y') ?? '—' }}</p>
@@ -37,6 +64,10 @@
                         <div>
                             <p class="temple-label">Amount</p>
                             <p class="mt-1 text-2xl font-bold text-red-700">₹{{ number_format($expense->amount, 2) }}</p>
+                        </div>
+                        <div>
+                            <p class="temple-label">Payment Mode</p>
+                            <p class="mt-1"><span class="temple-badge-amber">{{ $expense->payment_method ?? '—' }}</span></p>
                         </div>
                         <div>
                             <p class="temple-label">Payment Status</p>

@@ -9,6 +9,7 @@ use App\Http\Requests\UpdateDonationRequest;
 use App\Imports\DonationsImport;
 use App\Models\Donation;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -79,6 +80,15 @@ class DonationController extends Controller
             ->setPaper('a4', 'portrait');
 
         return $pdf->download($donation->receiptFilename());
+    }
+
+    public function recordWhatsappShare(Donation $donation): JsonResponse
+    {
+        $donation->increment('whatsapp_share_count');
+
+        return response()->json([
+            'count' => $donation->fresh()->whatsapp_share_count,
+        ]);
     }
 
     public function edit(Donation $donation): View

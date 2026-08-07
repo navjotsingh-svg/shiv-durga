@@ -1,8 +1,16 @@
 @php
     $expense = $expense ?? null;
+    $initialMode = old('entry_mode', ($expense && $expense->hasItemizedDetails()) ? 'items' : 'simple');
+    $initialItems = old('expense_items', $expense?->formItems() ?? [['particular' => '', 'amount' => '']]);
 @endphp
 
-<div class="space-y-6">
+<div
+    class="space-y-6"
+    x-data="expenseForm({
+        mode: @js($initialMode),
+        items: @js($initialItems),
+    })"
+>
     <div class="temple-form-section">
         <div class="temple-form-section-title">
             <span class="temple-form-section-icon">
@@ -49,31 +57,128 @@
         </div>
 
         <div class="space-y-5">
-            <div>
-                <label for="particular" class="temple-label">Particular *</label>
-                <input id="particular" name="particular" type="text" class="temple-input" required
-                    placeholder="Describe the expense..."
-                    value="{{ old('particular', $expense?->particular) }}" />
-                <x-input-error :messages="$errors->get('particular')" class="mt-2" />
+            <div class="flex flex-wrap gap-2">
+                <button type="button" @click="switchToSimple()"
+                    class="px-4 py-2 rounded-lg text-sm font-semibold border transition"
+                    :class="mode === 'simple' ? 'bg-temple-600 text-white border-temple-600' : 'bg-white text-stone-700 border-orange-200 hover:bg-orange-50'">
+                    Single Entry
+                </button>
+                <button type="button" @click="switchToItems()"
+                    class="px-4 py-2 rounded-lg text-sm font-semibold border transition"
+                    :class="mode === 'items' ? 'bg-temple-600 text-white border-temple-600' : 'bg-white text-stone-700 border-orange-200 hover:bg-orange-50'">
+                    Item-wise Breakdown
+                </button>
+            </div>
+
+            <input type="hidden" name="entry_mode" :value="mode">
+
+            <div x-show="mode === 'simple'" x-cloak class="space-y-5">
+                <div>
+                    <label for="particular" class="temple-label">Particular *</label>
+                    <input id="particular" name="particular" type="text" class="temple-input"
+                        placeholder="Describe the expense..."
+                        :required="mode === 'simple'"
+                        value="{{ old('particular', $expense?->particular) }}" />
+                    <x-input-error :messages="$errors->get('particular')" class="mt-2" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label for="amount" class="temple-label">Amount (₹) *</label>
+                        <div class="relative mt-1">
+                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400 text-sm font-medium">₹</span>
+                            <input id="amount" name="amount" type="number" step="0.01" min="0.01" class="temple-input !mt-0 pl-8"
+                                placeholder="0.00"
+                                :required="mode === 'simple'"
+                                value="{{ old('amount', $expense?->amount) }}" />
+                        </div>
+                        <x-input-error :messages="$errors->get('amount')" class="mt-2" />
+                    </div>
+
+                    <div>
+                        <label for="bill_date" class="temple-label">Bill Date <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                        <input id="bill_date" name="bill_date" type="date" class="temple-input"
+                            value="{{ old('bill_date', $expense?->bill_date?->format('Y-m-d')) }}" />
+                        <x-input-error :messages="$errors->get('bill_date')" class="mt-2" />
+                    </div>
+                </div>
+            </div>
+
+            <div x-show="mode === 'items'" x-cloak class="space-y-4">
+                <div class="rounded-xl border border-orange-100 overflow-hidden">
+                    <div class="grid grid-cols-12 gap-3 px-4 py-3 bg-orange-50/80 text-xs font-bold uppercase tracking-wide text-stone-600">
+                        <div class="col-span-7">Item / Particular</div>
+                        <div class="col-span-4 text-right">Amount (₹)</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    <template x-for="(item, index) in items" :key="index">
+                        <div class="grid grid-cols-12 gap-3 px-4 py-3 border-t border-orange-50 items-center">
+                            <div class="col-span-7">
+                                <input type="text" class="temple-input !mt-0"
+                                    :name="`expense_items[${index}][particular]`"
+                                    x-model="item.particular"
+                                    placeholder="e.g. Almond, Oil, Fruits"
+                                    :required="mode === 'items'" />
+                            </div>
+                            <div class="col-span-4">
+                                <div class="relative">
+                                    <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400 text-sm">₹</span>
+                                    <input type="number" step="0.01" min="0.01" class="temple-input !mt-0 pl-8 text-right"
+                                        :name="`expense_items[${index}][amount]`"
+                                        x-model="item.amount"
+                                        placeholder="0.00"
+                                        :required="mode === 'items'" />
+                                </div>
+                            </div>
+                            <div class="col-span-1 text-right">
+                                <button type="button" @click="removeItem(index)"
+                                    class="p-2 rounded-lg text-red-600 hover:bg-red-50"
+                                    :disabled="items.length === 1"
+                                    :class="items.length === 1 ? 'opacity-30 cursor-not-allowed' : ''"
+                                    title="Remove item">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <div class="flex items-center justify-between px-4 py-3 border-t border-orange-100 bg-stone-50/80">
+                        <button type="button" @click="addItem()" class="inline-flex items-center gap-1 text-sm font-semibold text-temple-700 hover:text-temple-900">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                            Add Item
+                        </button>
+                        <div class="text-right">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-stone-500">Total Amount</p>
+                            <p class="text-xl font-bold text-red-700" x-text="`₹${formatCurrency(total)}`"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <x-input-error :messages="$errors->get('expense_items')" class="mt-2" />
+                <x-input-error :messages="$errors->get('expense_items.*.particular')" class="mt-2" />
+                <x-input-error :messages="$errors->get('expense_items.*.amount')" class="mt-2" />
+                <x-input-error :messages="$errors->get('amount')" class="mt-2" />
+
+                <div>
+                    <label for="bill_date_items" class="temple-label">Bill Date <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                    <input id="bill_date_items" name="bill_date" type="date" class="temple-input"
+                        value="{{ old('bill_date', $expense?->bill_date?->format('Y-m-d')) }}" />
+                </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label for="amount" class="temple-label">Amount (₹) *</label>
-                    <div class="relative mt-1">
-                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400 text-sm font-medium">₹</span>
-                        <input id="amount" name="amount" type="number" step="0.01" min="0.01" class="temple-input !mt-0 pl-8" required
-                            placeholder="0.00"
-                            value="{{ old('amount', $expense?->amount) }}" />
-                    </div>
-                    <x-input-error :messages="$errors->get('amount')" class="mt-2" />
-                </div>
-
-                <div>
-                    <label for="bill_date" class="temple-label">Bill Date <span class="normal-case font-normal text-stone-400">(optional)</span></label>
-                    <input id="bill_date" name="bill_date" type="date" class="temple-input"
-                        value="{{ old('bill_date', $expense?->bill_date?->format('Y-m-d')) }}" />
-                    <x-input-error :messages="$errors->get('bill_date')" class="mt-2" />
+                    <label for="payment_method" class="temple-label">Payment Mode *</label>
+                    <input id="payment_method" name="payment_method" type="text" list="expense-payment-modes" class="temple-input" required
+                        placeholder="Cash, UPI, Cheque..."
+                        value="{{ old('payment_method', $expense?->payment_method ?? 'Cash') }}" />
+                    <datalist id="expense-payment-modes">
+                        @foreach (config('temple.payment_methods') as $label)
+                            <option value="{{ $label }}"></option>
+                        @endforeach
+                    </datalist>
+                    <x-input-error :messages="$errors->get('payment_method')" class="mt-2" />
                 </div>
             </div>
 

@@ -12,6 +12,48 @@ function openWhatsApp(url) {
     window.open(url, '_blank', 'noopener,noreferrer');
 }
 
+function csrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+}
+
+function updateShareCount(donationId, count) {
+    document.querySelectorAll(`[data-donation-id="${donationId}"] [data-share-count]`).forEach((badge) => {
+        badge.textContent = String(count);
+    });
+
+    document.querySelectorAll(`[data-donation-share-count="${donationId}"]`).forEach((badge) => {
+        badge.textContent = String(count);
+    });
+}
+
+async function recordWhatsappShare(button) {
+    const url = button.dataset.shareCountUrl;
+
+    if (!url) {
+        return;
+    }
+
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken(),
+                Accept: 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        const data = await response.json();
+        updateShareCount(button.dataset.donationId, data.count);
+    } catch {
+        // Ignore tracking errors so sharing still works.
+    }
+}
+
 async function shareDonationReceipt(button) {
     const receiptUrl = button.dataset.receiptUrl;
     const whatsappUrl = button.dataset.whatsappUrl;
@@ -23,6 +65,7 @@ async function shareDonationReceipt(button) {
     if (!donorPhone) {
         showShareToast('Donor phone number is missing. Please add phone number first.');
         openWhatsApp(whatsappUrl);
+        await recordWhatsappShare(button);
 
         return;
     }
@@ -49,6 +92,7 @@ async function shareDonationReceipt(button) {
         const blob = await response.blob();
         downloadBlob(blob, filename);
         openWhatsApp(whatsappUrl);
+        await recordWhatsappShare(button);
         showShareToast('Receipt downloaded. Attach the PDF in WhatsApp and send to donor.');
     } catch (error) {
         if (error?.name === 'AbortError') {
@@ -56,6 +100,7 @@ async function shareDonationReceipt(button) {
         }
 
         openWhatsApp(whatsappUrl);
+        await recordWhatsappShare(button);
         showShareToast('Opening WhatsApp to donor. Attach the downloaded PDF receipt.');
     } finally {
         button.disabled = false;

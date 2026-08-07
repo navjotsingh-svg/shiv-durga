@@ -58,7 +58,7 @@ class ExpenseController extends Controller
 
     public function store(StoreExpenseRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except(['bill_photos', 'remove_bill_photos']);
+        $data = $request->safe()->except(['bill_photos', 'remove_bill_photos', 'entry_mode']);
         $data['is_paid'] = $request->boolean('is_paid');
         $data['bill_photos'] = $this->storeBillPhotos($request->file('bill_photos', []));
         $data['user_id'] = $request->user()->id;
@@ -81,7 +81,7 @@ class ExpenseController extends Controller
 
     public function update(UpdateExpenseRequest $request, Expense $expense): RedirectResponse
     {
-        $data = $request->safe()->except(['bill_photos', 'remove_bill_photos']);
+        $data = $request->safe()->except(['bill_photos', 'remove_bill_photos', 'entry_mode']);
         $data['is_paid'] = $request->boolean('is_paid');
         $data['bill_photos'] = $this->syncBillPhotos(
             $expense,
