@@ -100,7 +100,7 @@ class ExpensesImport implements ToCollection, WithHeadingRow
             'category' => null,
             'bill_date' => $this->parseDate($this->value($row, ['bill_date', 'billdate'])),
             'amount' => $this->parseAmount($this->value($row, ['amount'])),
-            'payment_method' => $this->value($row, ['payment_mode', 'payment_method', 'mode']) ?? 'Cash',
+            'payment_method' => $this->value($row, ['payment_mode', 'payment_method', 'mode']),
             'expense_items' => $this->parseItemDetails($this->value($row, ['item_details', 'items', 'expense_items'])),
         ];
     }

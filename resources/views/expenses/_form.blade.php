@@ -169,10 +169,10 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                    <label for="payment_method" class="temple-label">Payment Mode *</label>
-                    <input id="payment_method" name="payment_method" type="text" list="expense-payment-modes" class="temple-input" required
+                    <label for="payment_method" class="temple-label">Payment Mode <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                    <input id="payment_method" name="payment_method" type="text" list="expense-payment-modes" class="temple-input"
                         placeholder="Cash, UPI, Cheque..."
-                        value="{{ old('payment_method', $expense?->payment_method ?? 'Cash') }}" />
+                        value="{{ old('payment_method', $expense?->payment_method) }}" />
                     <datalist id="expense-payment-modes">
                         @foreach (config('temple.payment_methods') as $label)
                             <option value="{{ $label }}"></option>
