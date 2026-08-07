@@ -42,11 +42,13 @@ class ExpenseController extends Controller
             $query->whereDate('expense_date', '<=', $to);
         }
 
-        $totalAmount = (clone $query)->sum('amount');
+        $totalAmount = (float) (clone $query)->sum('amount');
+        $paidTotal = (float) (clone $query)->where('is_paid', true)->sum('amount');
+        $unpaidTotal = (float) (clone $query)->where('is_paid', false)->sum('amount');
         $perPage = per_page_limit();
         $expenses = $query->paginate($perPage)->withQueryString();
 
-        return view('expenses.index', compact('expenses', 'totalAmount', 'perPage'));
+        return view('expenses.index', compact('expenses', 'totalAmount', 'paidTotal', 'unpaidTotal', 'perPage'));
     }
 
     public function create(): View

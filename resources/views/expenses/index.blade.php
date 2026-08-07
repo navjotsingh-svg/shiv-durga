@@ -80,9 +80,17 @@
                         </form>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div class="inline-flex items-center gap-2 rounded-full bg-red-50 border border-red-200 px-4 py-2 text-sm font-semibold text-red-800">
-                            Filtered Total: ₹{{ number_format($totalAmount, 2) }}
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                        <div class="flex flex-wrap gap-3">
+                            <div class="inline-flex items-center gap-2 rounded-full bg-red-50 border border-red-200 px-4 py-2 text-sm font-semibold text-red-800">
+                                Total: {{ format_inr($totalAmount) }}
+                            </div>
+                            <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm font-semibold text-emerald-800">
+                                Paid: {{ format_inr($paidTotal) }}
+                            </div>
+                            <div class="inline-flex items-center gap-2 rounded-full bg-stone-100 border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700">
+                                Unpaid: {{ format_inr($unpaidTotal) }}
+                            </div>
                         </div>
                         <p class="text-sm text-stone-500">{{ $expenses->total() }} record(s) found</p>
                     </div>
