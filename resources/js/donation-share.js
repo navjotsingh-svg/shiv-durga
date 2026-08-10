@@ -9,7 +9,13 @@ function openWhatsApp(url) {
         return;
     }
 
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+
+    if (!opened) {
+        showShareToast('Please allow pop-ups for this site, then try Share again.');
+    }
+
+    return opened;
 }
 
 function csrfToken() {
@@ -40,6 +46,7 @@ async function recordWhatsappShare(button) {
             headers: {
                 'X-CSRF-TOKEN': csrfToken(),
                 Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
             },
         });
 
@@ -63,7 +70,7 @@ async function shareDonationReceipt(button) {
     const defaultLabel = label?.textContent ?? 'WhatsApp';
 
     if (!donorPhone) {
-        showShareToast('Donor phone number is missing. Please add phone number first.');
+        showShareToast('Donor phone number is missing. Add phone number to share directly with donor.');
         openWhatsApp(whatsappUrl);
         await recordWhatsappShare(button);
 
@@ -77,31 +84,45 @@ async function shareDonationReceipt(button) {
         label.textContent = 'Sharing...';
     }
 
+    let whatsappTab = null;
+
+    if (!isMobileDevice()) {
+        whatsappTab = openWhatsApp(whatsappUrl);
+    }
+
     try {
         const response = await fetch(receiptUrl, {
             credentials: 'same-origin',
             headers: {
                 Accept: 'application/pdf',
+                'X-Requested-With': 'XMLHttpRequest',
             },
         });
 
         if (!response.ok) {
-            throw new Error('Could not load receipt PDF.');
+            throw new Error(`Could not load receipt PDF (${response.status}).`);
         }
 
         const blob = await response.blob();
         downloadBlob(blob, filename);
-        openWhatsApp(whatsappUrl);
+
+        if (isMobileDevice()) {
+            window.location.href = whatsappUrl;
+        }
+
         await recordWhatsappShare(button);
         showShareToast('Receipt downloaded. Attach the PDF in WhatsApp and send to donor.');
     } catch (error) {
-        if (error?.name === 'AbortError') {
-            return;
+        if (!isMobileDevice() && !whatsappTab) {
+            openWhatsApp(whatsappUrl);
         }
 
-        openWhatsApp(whatsappUrl);
+        if (isMobileDevice()) {
+            window.location.href = whatsappUrl;
+        }
+
         await recordWhatsappShare(button);
-        showShareToast('Opening WhatsApp to donor. Attach the downloaded PDF receipt.');
+        showShareToast(error?.message || 'Opening WhatsApp. Attach the receipt PDF if download failed.');
     } finally {
         button.disabled = false;
         button.classList.remove('opacity-70', 'cursor-wait');
@@ -117,7 +138,9 @@ function downloadBlob(blob, filename) {
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
+    document.body.appendChild(link);
     link.click();
+    link.remove();
     URL.revokeObjectURL(url);
 }
 

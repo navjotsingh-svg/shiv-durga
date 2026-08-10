@@ -36,7 +36,7 @@ class StoreDonationRequest extends FormRequest
             'amount' => ['required', 'numeric', 'min:0.01'],
             'donation_date' => ['required', 'date'],
             'festival' => ['nullable', Rule::exists('festivals', 'key')],
-            'payment_method' => ['required', 'string', 'max:100'],
+            'payment_method' => ['required', 'string', 'max:100', Rule::in(array_values(config('temple.payment_methods')))],
             'reference_number' => ['nullable', 'string', 'max:100'],
             'book_receipt_number' => [
                 'required',

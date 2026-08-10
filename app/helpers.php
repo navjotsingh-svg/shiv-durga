@@ -33,3 +33,20 @@ if (! function_exists('per_page_limit')) {
         return in_array($perPage, [10, 20, 50, 100], true) ? $perPage : $default;
     }
 }
+
+if (! function_exists('app_route')) {
+    function app_route(string $name, mixed $parameters = [], bool $absolute = true): string
+    {
+        $path = route($name, $parameters, false);
+
+        if (! $absolute) {
+            return $path;
+        }
+
+        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+            return url($path);
+        }
+
+        return rtrim(request()->getSchemeAndHttpHost().request()->getBaseUrl(), '/').$path;
+    }
+}

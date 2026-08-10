@@ -1,6 +1,6 @@
 @props(['donation', 'label' => 'PDF'])
 
-<a href="{{ route('donations.receipt', $donation) }}"
+<a href="{{ app_route('donations.receipt', $donation) }}"
     {{ $attributes->merge(['class' => 'temple-action-link text-red-700 hover:bg-red-50 inline-flex items-center gap-1']) }}
     title="Download donation receipt PDF">
     <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

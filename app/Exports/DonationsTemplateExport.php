@@ -12,7 +12,7 @@ class DonationsTemplateExport implements FromCollection, WithHeadings
     {
         return collect([
             [
-                'DN-101',
+                'SDM/101',
                 '03-08-2026',
                 'Diwali',
                 'Ramesh Kumar',
@@ -27,7 +27,7 @@ class DonationsTemplateExport implements FromCollection, WithHeadings
                 'Saturday pooja donation',
             ],
             [
-                'DN-102',
+                'SDM/102',
                 '03-08-2026',
                 '',
                 'Sunita Devi',

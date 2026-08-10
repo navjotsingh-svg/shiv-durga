@@ -6,7 +6,8 @@
     <div>
         <x-input-label for="book_receipt_number" value="Book/Receipt No *" />
         <x-text-input id="book_receipt_number" name="book_receipt_number" type="text" class="mt-1 block w-full"
-            :value="old('book_receipt_number', $donation?->book_receipt_number)" required autofocus />
+            :value="old('book_receipt_number', $donation?->book_receipt_number ?? 'SDM/')" required autofocus
+            placeholder="e.g. SDM/101" />
         <x-input-error :messages="$errors->get('book_receipt_number')" class="mt-2" />
     </div>
 
@@ -51,13 +52,13 @@
 
     <div>
         <x-input-label for="payment_method" value="Mode *" />
-        <x-text-input id="payment_method" name="payment_method" type="text" list="payment-modes" class="mt-1 block w-full"
-            :value="old('payment_method', $donation?->payment_method ?? 'Cash')" required />
-        <datalist id="payment-modes">
+        <select id="payment_method" name="payment_method" required
+            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500">
+            <option value="" disabled @selected(! old('payment_method', $donation?->payment_method))>Select mode</option>
             @foreach (config('temple.payment_methods') as $label)
-                <option value="{{ $label }}"></option>
+                <option value="{{ $label }}" @selected(old('payment_method', $donation?->payment_method ?? 'Cash') === $label)>{{ $label }}</option>
             @endforeach
-        </datalist>
+        </select>
         <x-input-error :messages="$errors->get('payment_method')" class="mt-2" />
     </div>
 
