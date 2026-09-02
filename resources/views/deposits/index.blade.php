@@ -3,12 +3,12 @@
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-widest text-sky-700 mb-1">Bank Register</p>
-                <h2 class="text-2xl font-bold text-stone-800 leading-tight">{{ __('Deposits') }}</h2>
-                <p class="text-sm text-stone-500 mt-1">Record cash deposited in the bank with date and slip photo.</p>
+                <h2 class="text-2xl font-bold text-stone-800 leading-tight">{{ __('Cash Deposits') }}</h2>
+                <p class="text-sm text-stone-500 mt-1">Record cash deposited in the bank with date and optional slip photo.</p>
             </div>
             <a href="{{ route('deposits.create') }}" class="temple-btn-primary bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-700 hover:to-sky-800">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                Add Deposit
+                Add Cash Deposit
             </a>
         </div>
     </x-slot>
@@ -48,7 +48,7 @@
 
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div class="inline-flex items-center gap-2 rounded-full bg-sky-50 border border-sky-200 px-4 py-2 text-sm font-semibold text-sky-800">
-                            Total Deposited: {{ format_inr($totalAmount) }}
+                            Total Cash Deposited: {{ format_inr($totalAmount) }}
                         </div>
                         <p class="text-sm text-stone-500">{{ $deposits->total() }} record(s) found</p>
                     </div>
@@ -88,7 +88,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6" class="py-16 text-center text-stone-500">No deposits recorded yet.</td>
+                                        <td colspan="6" class="py-16 text-center text-stone-500">No cash deposits recorded yet.</td>
                                     </tr>
                                 @endforelse
                             </tbody>

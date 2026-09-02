@@ -38,7 +38,7 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
                 <div class="temple-stat-card border-l-4 border-emerald-500">
                     <div>
                         <p class="temple-label">Total Donations</p>
@@ -61,6 +61,17 @@
                     </p>
                 </div>
 
+                <div class="temple-stat-card border-l-4 border-sky-500">
+                    <div>
+                        <p class="temple-label">Cash Deposits</p>
+                        <p class="mt-3 temple-amount-lg text-sky-700">{{ format_inr($totalDeposits) }}</p>
+                    </div>
+                    <p class="mt-3 text-xs text-stone-500">
+                        {{ $periodLabel }}
+                        · {{ $depositCount }} {{ Str::plural('entry', $depositCount) }}
+                    </p>
+                </div>
+
                 <div class="temple-stat-card border-l-4 border-temple-500">
                     <div>
                         <p class="temple-label">Net Balance</p>
@@ -68,7 +79,7 @@
                             {{ format_inr($balance) }}
                         </p>
                     </div>
-                    <p class="mt-3 text-xs text-stone-500">{{ $periodLabel }} · Donations − Expenses</p>
+                    <p class="mt-3 text-xs text-stone-500">{{ $periodLabel }} · Donations − Expenses − Cash Deposits</p>
                 </div>
             </div>
 

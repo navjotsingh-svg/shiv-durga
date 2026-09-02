@@ -23,7 +23,7 @@
                         {{ __('Expenses') }}
                     </x-nav-link>
                     <x-nav-link :href="route('deposits.index')" :active="request()->routeIs('deposits.*')">
-                        {{ __('Deposits') }}
+                        {{ __('Cash Deposits') }}
                     </x-nav-link>
                     <x-nav-link :href="route('festivals.index')" :active="request()->routeIs('festivals.*')">
                         {{ __('Events') }}
@@ -87,7 +87,7 @@
                 {{ __('Expenses') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('deposits.index')" :active="request()->routeIs('deposits.*')">
-                {{ __('Deposits') }}
+                {{ __('Cash Deposits') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('festivals.index')" :active="request()->routeIs('festivals.*')">
                 {{ __('Events') }}

@@ -2,7 +2,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-xs font-semibold uppercase tracking-widest text-sky-700 mb-1">Deposit Details</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-sky-700 mb-1">Cash Deposit Details</p>
                 <h2 class="text-2xl font-bold text-stone-800 leading-tight">{{ $deposit->deposit_date->format('d M Y') }}</h2>
             </div>
             <a href="{{ route('deposits.edit', $deposit) }}" class="temple-btn-secondary">Edit</a>
@@ -45,7 +45,7 @@
                     @endif
 
                     <div class="pt-4 border-t border-orange-100">
-                        <a href="{{ route('deposits.index') }}" class="text-temple-700 font-semibold hover:underline">← Back to deposits</a>
+                        <a href="{{ route('deposits.index') }}" class="text-temple-700 font-semibold hover:underline">← Back to cash deposits</a>
                     </div>
                 </div>
             </div>

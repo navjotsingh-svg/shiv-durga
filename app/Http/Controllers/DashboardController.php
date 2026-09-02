@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Deposit;
 use App\Models\Donation;
 use App\Models\Expense;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,13 +17,16 @@ class DashboardController extends Controller
 
         $donationsQuery = $this->applyMonthFilter(Donation::query(), 'donation_date', $month);
         $expensesQuery = $this->applyMonthFilter(Expense::query(), 'expense_date', $month);
+        $depositsQuery = $this->applyMonthFilter(Deposit::query(), 'deposit_date', $month);
 
         $totalDonations = (float) (clone $donationsQuery)->sum('amount');
         $totalExpenses = (float) (clone $expensesQuery)->sum('amount');
-        $balance = $totalDonations - $totalExpenses;
+        $totalDeposits = (float) (clone $depositsQuery)->sum('amount');
+        $balance = $totalDonations - $totalExpenses - $totalDeposits;
 
         $donationCount = (clone $donationsQuery)->count();
         $expenseCount = (clone $expensesQuery)->count();
+        $depositCount = (clone $depositsQuery)->count();
 
         $recentDonations = Donation::latest('donation_date')->latest('id')->take(5)->get();
         $recentExpenses = Expense::latest('expense_date')->latest('id')->take(5)->get();
@@ -50,9 +54,11 @@ class DashboardController extends Controller
             'periodLabel',
             'totalDonations',
             'totalExpenses',
+            'totalDeposits',
             'balance',
             'donationCount',
             'expenseCount',
+            'depositCount',
             'recentDonations',
             'recentExpenses',
             'donationsByMode',

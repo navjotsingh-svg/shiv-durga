@@ -47,7 +47,7 @@ class DepositController extends Controller
         ]);
 
         return redirect()->route('deposits.index')
-            ->with('success', 'Bank deposit recorded successfully.');
+            ->with('success', 'Cash deposit recorded successfully.');
     }
 
     public function show(Deposit $deposit): View
@@ -75,7 +75,7 @@ class DepositController extends Controller
         $deposit->update($data);
 
         return redirect()->route('deposits.index')
-            ->with('success', 'Deposit updated successfully.');
+            ->with('success', 'Cash deposit updated successfully.');
     }
 
     public function slipPhoto(Deposit $deposit, string $path): Response

@@ -4,9 +4,9 @@
             <div>
                 <a href="{{ route('deposits.index') }}" class="inline-flex items-center gap-1 text-sm text-temple-600 hover:text-temple-800 font-medium mb-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                    Back to Deposits
+                    Back to Cash Deposits
                 </a>
-                <p class="text-xs font-semibold uppercase tracking-widest text-sky-700 mb-1">Edit Deposit</p>
+                <p class="text-xs font-semibold uppercase tracking-widest text-sky-700 mb-1">Edit Cash Deposit</p>
                 <h2 class="text-2xl font-bold text-stone-800 leading-tight">{{ $deposit->deposit_date->format('d M Y') }}</h2>
             </div>
         </div>
@@ -26,7 +26,7 @@
                         <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3 mt-8 pt-6 border-t border-orange-100">
                             <a href="{{ route('deposits.index') }}" class="temple-btn-secondary w-full sm:w-auto justify-center">Cancel</a>
                             <button type="submit" class="temple-btn w-full sm:w-auto justify-center bg-gradient-to-r from-sky-600 to-sky-700 text-white hover:from-sky-700 hover:to-sky-800">
-                                Update Deposit
+                                Update Cash Deposit
                             </button>
                         </div>
                     </form>
