@@ -50,34 +50,43 @@ class Donation extends Model
             return null;
         }
 
-        $digits = preg_replace('/\D/', '', $this->phone);
+        $digits = preg_replace('/\D/', '', trim((string) $this->phone));
+
+        if ($digits === '') {
+            return null;
+        }
 
         if (strlen($digits) === 11 && str_starts_with($digits, '0')) {
             $digits = substr($digits, 1);
         }
 
         if (strlen($digits) === 10) {
-            return '91'.$digits;
+            $digits = '91'.$digits;
+        }
+
+        if (strlen($digits) === 13 && str_starts_with($digits, '091')) {
+            $digits = substr($digits, 1);
         }
 
         if (strlen($digits) === 12 && str_starts_with($digits, '91')) {
             return $digits;
         }
 
-        if (strlen($digits) === 13 && str_starts_with($digits, '091')) {
-            return substr($digits, 1);
-        }
-
-        return strlen($digits) >= 10 ? $digits : null;
+        return null;
     }
 
-    public function getWhatsappShareUrlAttribute(): string
+    public function whatsappShareUrl(): ?string
     {
-        if ($phone = $this->whatsappPhone()) {
-            return "https://wa.me/{$phone}";
+        if (! $phone = $this->whatsappPhone()) {
+            return null;
         }
 
-        return 'https://wa.me/';
+        return 'https://api.whatsapp.com/send?phone='.$phone;
+    }
+
+    public function getWhatsappShareUrlAttribute(): ?string
+    {
+        return $this->whatsappShareUrl();
     }
 
     public function receiptFilename(): string

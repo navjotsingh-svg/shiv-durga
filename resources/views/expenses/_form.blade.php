@@ -89,30 +89,23 @@
                     <label for="particular" class="temple-label">Particular *</label>
                     <input id="particular" name="particular" type="text" class="temple-input"
                         placeholder="Describe the expense..."
+                        :disabled="mode !== 'simple'"
                         :required="mode === 'simple'"
                         value="{{ old('particular', $expense?->particular) }}" />
                     <x-input-error :messages="$errors->get('particular')" class="mt-2" />
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label for="amount" class="temple-label">Amount (₹) *</label>
-                        <div class="relative mt-1">
-                            <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400 text-sm font-medium">₹</span>
-                            <input id="amount" name="amount" type="number" step="0.01" min="0.01" class="temple-input !mt-0 pl-8"
-                                placeholder="0.00"
-                                :required="mode === 'simple'"
-                                value="{{ old('amount', $expense?->amount) }}" />
-                        </div>
-                        <x-input-error :messages="$errors->get('amount')" class="mt-2" />
+                <div>
+                    <label for="amount" class="temple-label">Amount (₹) *</label>
+                    <div class="relative mt-1">
+                        <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-stone-400 text-sm font-medium">₹</span>
+                        <input id="amount" name="amount" type="number" step="0.01" min="0.01" class="temple-input !mt-0 pl-8"
+                            placeholder="0.00"
+                            :disabled="mode !== 'simple'"
+                            :required="mode === 'simple'"
+                            value="{{ old('amount', $expense?->amount) }}" />
                     </div>
-
-                    <div>
-                        <label for="bill_date" class="temple-label">Bill Date <span class="normal-case font-normal text-stone-400">(optional)</span></label>
-                        <input id="bill_date" name="bill_date" type="date" class="temple-input"
-                            value="{{ old('bill_date', $expense?->bill_date?->format('Y-m-d')) }}" />
-                        <x-input-error :messages="$errors->get('bill_date')" class="mt-2" />
-                    </div>
+                    <x-input-error :messages="$errors->get('amount')" class="mt-2" />
                 </div>
             </div>
 
@@ -131,6 +124,7 @@
                                     :name="`expense_items[${index}][particular]`"
                                     x-model="item.particular"
                                     placeholder="e.g. Almond, Oil, Fruits"
+                                    :disabled="mode !== 'items'"
                                     :required="mode === 'items'" />
                             </div>
                             <div class="col-span-4">
@@ -140,6 +134,7 @@
                                         :name="`expense_items[${index}][amount]`"
                                         x-model="item.amount"
                                         placeholder="0.00"
+                                        :disabled="mode !== 'items'"
                                         :required="mode === 'items'" />
                                 </div>
                             </div>
@@ -171,12 +166,13 @@
                 <x-input-error :messages="$errors->get('expense_items.*.particular')" class="mt-2" />
                 <x-input-error :messages="$errors->get('expense_items.*.amount')" class="mt-2" />
                 <x-input-error :messages="$errors->get('amount')" class="mt-2" />
+            </div>
 
-                <div>
-                    <label for="bill_date_items" class="temple-label">Bill Date <span class="normal-case font-normal text-stone-400">(optional)</span></label>
-                    <input id="bill_date_items" name="bill_date" type="date" class="temple-input"
-                        value="{{ old('bill_date', $expense?->bill_date?->format('Y-m-d')) }}" />
-                </div>
+            <div>
+                <label for="bill_date" class="temple-label">Bill Date <span class="normal-case font-normal text-stone-400">(optional)</span></label>
+                <input id="bill_date" name="bill_date" type="date" class="temple-input"
+                    value="{{ old('bill_date', $expense?->bill_date?->format('Y-m-d')) }}" />
+                <x-input-error :messages="$errors->get('bill_date')" class="mt-2" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 items-end">

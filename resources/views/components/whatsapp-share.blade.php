@@ -4,10 +4,11 @@
     data-donation-share
     data-donation-id="{{ $donation->id }}"
     data-receipt-url="{{ app_route('donations.receipt', $donation) }}"
-    data-whatsapp-url="{{ $donation->whatsapp_share_url }}"
+    data-whatsapp-url="{{ $donation->whatsappShareUrl() }}"
     data-whatsapp-phone="{{ $donation->whatsappPhone() }}"
     data-share-count-url="{{ app_route('donations.whatsapp-share', $donation) }}"
     data-filename="{{ $donation->receiptFilename() }}"
+    data-share-text="Donation receipt {{ $donation->book_receipt_number }} - {{ $donation->donor_name }} - ₹{{ number_format($donation->amount, 2) }}"
     {{ $attributes->merge(['class' => 'temple-action-link text-green-700 hover:bg-green-50 inline-flex items-center gap-1']) }}
     title="{{ $donation->whatsappPhone() ? 'Share PDF receipt on WhatsApp to donor' : 'Add donor phone number to send on WhatsApp' }}">
     <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

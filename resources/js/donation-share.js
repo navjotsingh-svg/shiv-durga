@@ -3,13 +3,17 @@ function isMobileDevice() {
 }
 
 function openWhatsApp(url) {
-    if (isMobileDevice()) {
-        window.location.href = url;
-
-        return;
+    if (!url) {
+        return null;
     }
 
-    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (isMobileDevice()) {
+        window.location.assign(url);
+
+        return true;
+    }
+
+    const opened = window.open(url, '_blank');
 
     if (!opened) {
         showShareToast('Please allow pop-ups for this site, then try Share again.');
@@ -61,19 +65,52 @@ async function recordWhatsappShare(button) {
     }
 }
 
+function pdfFileFromBlob(blob, filename) {
+    return new File([blob], filename, {
+        type: 'application/pdf',
+        lastModified: Date.now(),
+    });
+}
+
+async function sharePdfWithDevice(file, shareText) {
+    if (typeof navigator.share !== 'function') {
+        return 'unsupported';
+    }
+
+    const shareData = {
+        files: [file],
+        title: 'Donation Receipt',
+        text: shareText || 'Donation receipt',
+    };
+
+    if (typeof navigator.canShare === 'function' && !navigator.canShare(shareData)) {
+        return 'unsupported';
+    }
+
+    try {
+        await navigator.share(shareData);
+
+        return 'shared';
+    } catch (error) {
+        if (error?.name === 'AbortError') {
+            return 'cancelled';
+        }
+
+        return 'failed';
+    }
+}
+
 async function shareDonationReceipt(button) {
     const receiptUrl = button.dataset.receiptUrl;
-    const whatsappUrl = button.dataset.whatsappUrl;
-    const donorPhone = button.dataset.whatsappPhone;
+    const whatsappUrl = button.dataset.whatsappUrl?.trim() || '';
+    const donorPhone = button.dataset.whatsappPhone?.trim() || '';
     const filename = button.dataset.filename;
+    const shareText = button.dataset.shareText?.trim() || 'Donation receipt';
     const label = button.querySelector('[data-share-label]');
     const defaultLabel = label?.textContent ?? 'WhatsApp';
 
-    if (!donorPhone) {
-        showShareToast('Donor phone number is missing. Add phone number to share directly with donor.');
-        openWhatsApp(whatsappUrl);
-        await recordWhatsappShare(button);
-
+    if (!donorPhone || !whatsappUrl) {
+        showShareToast('Add a valid 10-digit donor phone number (e.g. 9876543210) to share on WhatsApp.');
         return;
     }
 
@@ -82,12 +119,6 @@ async function shareDonationReceipt(button) {
 
     if (label) {
         label.textContent = 'Sharing...';
-    }
-
-    let whatsappTab = null;
-
-    if (!isMobileDevice()) {
-        whatsappTab = openWhatsApp(whatsappUrl);
     }
 
     try {
@@ -104,25 +135,35 @@ async function shareDonationReceipt(button) {
         }
 
         const blob = await response.blob();
+        const file = pdfFileFromBlob(blob, filename);
+
+        if (isMobileDevice()) {
+            const shareResult = await sharePdfWithDevice(file, shareText);
+
+            if (shareResult === 'shared') {
+                await recordWhatsappShare(button);
+                showShareToast('Choose WhatsApp in the share menu. PDF will be attached.');
+                return;
+            }
+
+            if (shareResult === 'cancelled') {
+                return;
+            }
+        }
+
         downloadBlob(blob, filename);
+        openWhatsApp(whatsappUrl);
+        await recordWhatsappShare(button);
 
         if (isMobileDevice()) {
-            window.location.href = whatsappUrl;
+            showShareToast('PDF saved. In WhatsApp tap Attach → Document → select the downloaded receipt.');
+        } else {
+            showShareToast('PDF downloaded. In WhatsApp Web click Attach (📎) and select the downloaded receipt.');
         }
-
-        await recordWhatsappShare(button);
-        showShareToast('Receipt downloaded. Attach the PDF in WhatsApp and send to donor.');
     } catch (error) {
-        if (!isMobileDevice() && !whatsappTab) {
-            openWhatsApp(whatsappUrl);
-        }
-
-        if (isMobileDevice()) {
-            window.location.href = whatsappUrl;
-        }
-
+        openWhatsApp(whatsappUrl);
         await recordWhatsappShare(button);
-        showShareToast(error?.message || 'Opening WhatsApp. Attach the receipt PDF if download failed.');
+        showShareToast(error?.message || 'Opening WhatsApp. Download receipt from the Receipt button if needed.');
     } finally {
         button.disabled = false;
         button.classList.remove('opacity-70', 'cursor-wait');
@@ -157,7 +198,7 @@ function showShareToast(text) {
     toast.textContent = text;
     document.body.appendChild(toast);
 
-    window.setTimeout(() => toast.remove(), 6000);
+    window.setTimeout(() => toast.remove(), 8000);
 }
 
 document.addEventListener('click', (event) => {

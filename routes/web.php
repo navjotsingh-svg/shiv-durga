@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DepositController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
@@ -36,6 +37,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('festivals', FestivalController::class)->except(['show']);
 
     Route::resource('expense-categories', ExpenseCategoryController::class)->except(['show']);
+
+    Route::get('deposits/{deposit}/slip-photo/{path}', [DepositController::class, 'slipPhoto'])->name('deposits.slip-photo');
+    Route::resource('deposits', DepositController::class);
 });
 
 Route::middleware('auth')->group(function () {
